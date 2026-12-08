@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Theo dõi giao thông</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet-src.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1d2125; --muted: #6b7280; --line: #e3e5e8;
+    --accent: #1f6feb;
+    --l0: #2e9d4f; --l1: #d9a400; --l2: #ef7d1a; --l3: #d93a2f; --na: #b5b9bf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  input[type=text] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .screen { display: none; height: 100%; flex-direction: column; max-width: 640px; margin: 0 auto; }
+  .screen.on { display: flex; }
+
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--card);
+    border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; border: 0; background: none;
+    padding: 0; text-align: left; }
+  .set-btn span { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set-btn svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.danger { color: var(--l3); }
+  .btn.on { background: #e8f0fe; border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .icon { border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); line-height: 0; }
+  .icon:hover { background: #eef0f2; }
+  .icon:disabled { opacity: .35; }
+  .icon svg { width: 20px; height: 20px; }
+  .icon.del { color: var(--l3); }
+
+  main { flex: 1; overflow-y: auto; padding: 12px; }
+  .status { display: flex; align-items: center; gap: 6px; margin: 0 2px 10px; }
+  .status .grow { flex: 1; }
+  .err { background: #fdecea; color: #8a1c13; border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; }
+
+  #list { list-style: none; margin: 0; padding: 0; position: relative; }
+  .card { background: var(--card); border-radius: 12px; padding: 10px 8px 10px 4px; margin-bottom: 10px;
+    display: flex; gap: 4px; align-items: stretch; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    transition: transform .15s; user-select: none; }
+  .card.dragging { transition: none; box-shadow: 0 6px 20px rgba(0,0,0,.18); position: relative; z-index: 5; }
+  .handle { touch-action: none; cursor: grab; display: flex; align-items: center; padding: 0 6px; color: #9aa0a6; }
+  .handle svg { width: 18px; height: 18px; }
+  .body { flex: 1; min-width: 0; cursor: pointer; }
+  .row1 { display: flex; align-items: center; gap: 8px; }
+  .name { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font-size: 12px; font-weight: 600; color: #fff; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .bar { display: flex; gap: 2px; height: 8px; margin: 8px 0 6px; }
+  .bar i { flex: 1; border-radius: 2px; background: var(--na); }
+  .move { display: flex; flex-direction: column; justify-content: center; }
+  .move .icon { padding: 3px; }
+  .side { display: flex; align-items: center; }
+  .stale { opacity: .55; }
+  .empty { text-align: center; color: var(--muted); padding: 48px 0; }
+
+  .mapwrap { position: relative; flex: 1; min-height: 220px; }
+  .map { position: absolute; inset: 0; }
+  .search { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 500; }
+  .search input { box-shadow: 0 1px 4px rgba(0,0,0,.12); border-radius: 10px; padding: 10px 12px; }
+  .results { background: var(--card); border-radius: 10px; margin-top: 4px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .results div { padding: 9px 12px; border-top: 1px solid var(--line); cursor: pointer; }
+  .results div:first-child { border-top: 0; }
+  .layer-btn { position: absolute; right: 10px; bottom: 22px; z-index: 500; }
+  .layer-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .panel { background: var(--card); border-top: 1px solid var(--line); padding: 12px 14px; }
+  .panel label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .actions .grow { flex: 1; }
+  .segs { list-style: none; margin: 0; padding: 0; max-height: 30vh; overflow-y: auto; }
+  .segs li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  .segs input[type=checkbox] { width: 18px; height: 18px; flex: none; }
+  .segs input[type=text] { padding: 6px 8px; }
+  .segs .len { font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 52px; text-align: right; }
+  .seg-toggle { display: inline-flex; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg-toggle button { border: 0; background: var(--card); padding: 6px 14px; }
+  .seg-toggle button.on { background: var(--accent); color: #fff; }
+  #scr-detail .panel { max-height: 50vh; overflow-y: auto; }
+  .streets { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .streets li { padding: 4px 0; }
+  .streets .bar { margin: 4px 0 2px; height: 6px; }
+  .samples { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .samples li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .list-map { position: relative; height: 42vh; min-height: 220px; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  .card .samples, .card .streets { cursor: pointer; }
+  .pt-start, .pt-end { width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .pt-start { background: #fff; border: 5px solid #202124; }
+  .pt-end { background: #202124; border: 3px solid #fff; }
+  .arrow { width: 16px; height: 16px; display: block; overflow: visible; }
+  .arrow path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 1px #202124) drop-shadow(0 0 1px #202124); }
+  .total { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+  dialog { border: 0; border-radius: 12px; padding: 18px; width: min(92vw, 420px); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h2 { margin: 0 0 12px; font-size: 17px; }
+  .sets { list-style: none; margin: 0 0 4px; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .sets li { display: flex; align-items: center; gap: 4px; border-radius: 8px; padding: 2px 2px 2px 10px; }
+  .sets li.cur { background: #e8f0fe; }
+  .sets .open { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 8px 0; }
+  .sets .open b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pin { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent); }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1000;
+    background: #2b2f33; color: #fff; border-radius: 10px; padding: 10px 14px; display: flex; gap: 14px;
+    align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 92vw; }
+  .toast[hidden], [hidden] { display: none !important; }
+  .toast button { border: 0; background: none; color: #8ab4f8; font-weight: 600; padding: 0; }
+</style>
+</head>
+<body>
+
+<!-- Danh sách -->
+<section class="screen on" id="scr-list">
+  <header>
+    <button class="set-btn" id="btn-sets" title="Bộ phố">
+      <span id="set-name"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button class="icon" id="btn-settings" title="Cài đặt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+  <main>
+    <div class="status">
+      <span class="sub grow" id="scan-time"></span>
+      <button class="btn" id="btn-view">Chi tiết</button>
+      <button class="btn" id="btn-editlist">Sửa</button>
+      <button class="btn" id="btn-scan">Quét lại</button>
+      <button class="btn primary" id="btn-add">Thêm phố</button>
+    </div>
+    <div class="err" id="err" hidden></div>
+    <div class="list-map" id="list-map-wrap" hidden><div class="map" id="map-list"></div></div>
+    <div class="total" id="total" hidden></div>
+    <ul id="list"></ul>
+    <div class="empty" id="empty" hidden>Chưa có phố nào</div>
+  </main>
+</section>
+
+<!-- Thêm / vẽ lại phố -->
+<section class="screen" id="scr-edit">
+  <header>
+    <button class="icon" data-back title="Quay lại">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1 id="edit-title">Thêm phố</h1>
+  </header>
+  <div class="mapwrap">
+    <div class="map" id="map-edit"></div>
+    <div class="search">
+      <input type="text" id="search" placeholder="Tìm phố" autocomplete="off">
+      <div class="results" id="results" hidden></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="sub" id="edit-hint">Chấm điểm đầu và điểm cuối của đoạn phố.</div>
+    <div class="seg-toggle" id="mode" hidden>
+      <button data-m="split">Từng phố</button><button data-m="route">Cả quãng</button>
+    </div>
+    <div id="single" style="margin-top:10px">
+      <label for="road-name" id="name-label">Tên phố</label>
+      <input type="text" id="road-name">
+    </div>
+    <div id="multi" style="margin-top:10px" hidden>
+      <label>Các phố trên đoạn này</label>
+      <ul class="segs" id="segs"></ul>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-undo">Bỏ điểm cuối</button>
+      <button class="btn" id="btn-clear">Chấm lại</button>
+      <span class="grow"></span>
+      <button class="btn primary" id="btn-save">Lưu</button>
+    </div>
+  </div>
+</section>
+
+<!-- Chi tiết phố -->
+<section class="screen" id="scr-detail">
+  <header>
+    <button class="icon" data-back title="Quay lại">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1 id="detail-title"></h1>
+  </header>
+  <div class="mapwrap">
+    <div class="map" id="map-detail"></div>
+    <button class="btn layer-btn" id="btn-layer">Lớp giao thông</button>
+  </div>
+  <div class="panel">
+    <div class="row1"><span class="sub" id="detail-sum" style="flex:1"></span><span class="badge" id="detail-badge"></span></div>
+    <ul class="samples" id="detail-samples"></ul>
+    <ul class="streets" id="detail-streets" hidden></ul>
+    <div class="actions">
+      <button class="btn" id="btn-rename">Đổi tên</button>
+      <button class="btn" id="btn-redraw">Vẽ lại</button>
+      <span class="grow"></span>
+      <button class="btn danger" id="btn-delete">Xoá</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="dlg-sets">
+  <h2>Bộ phố</h2>
+  <ul class="sets" id="sets"></ul>
+  <div class="actions">
+    <button class="btn" id="btn-set-copy">Lưu thành bộ mới</button>
+    <button class="btn" id="btn-set-new">Tạo bộ trống</button>
+    <span class="grow"></span>
+    <button class="btn" onclick="this.closest('dialog').close()">Đóng</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <h2>Cài đặt</h2>
+  <label class="sub" for="key-input">Key TomTom</label>
+  <input type="text" id="key-input" autocomplete="off" spellcheck="false">
+  <div class="actions"><span class="grow"></span>
+    <button class="btn" onclick="this.closest('dialog').close()">Đóng</button>
+    <button class="btn primary" id="btn-key-save">Lưu</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden><span id="toast-text"></span><button id="toast-btn">Hoàn tác</button></div>
+
+<script>
+"use strict";
+// ---------- Cấu hình ----------
+const DEFAULT_KEY = "fdRlJlnZ8VlKn55oyXUJnb3wMzawMFFl";
+const HN = [21.028, 105.85];
+const LEVELS = [            // tỉ lệ tốc độ hiện tại / tốc độ lúc vắng
+  { min: 0.8, name: "Thông thoáng", color: "var(--l0)" },
+  { min: 0.6, name: "Hơi đông",     color: "var(--l1)" },
+  { min: 0.4, name: "Tắc nhẹ",      color: "var(--l2)" },
+  { min: 0,   name: "Tắc nặng",     color: "var(--l3)" },
+];
+const NA = { name: "Không có dữ liệu", color: "var(--na)" };
+// Quét bằng cách đọc màu lớp giao thông của TomTom (ô bản đồ) dọc theo phố.
+// Không dùng tốc độ theo điểm (flowSegmentData) vì với trục lớn nó trả về trung bình cả đoạn ~20 km.
+const TILE_Z = 16, STEP_M = 25, PROBE_PX = 8;
+const CLOSED = 4, NODATA = -1;
+const MIN_SEG_M = 80;       // đoạn ngắn hơn thế (thường là chỗ cắt ngang phố khác) thì gộp vào đoạn trước
+const CONCURRENCY = 4;
+
+// ---------- Lưu trữ ----------
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem("th." + k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem("th." + k, JSON.stringify(v)),
+  del: (k) => localStorage.removeItem("th." + k),
+};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// Bộ phố: [{id, name, roads:[{id, name, pts:[[lat,lon]], path:[[lat,lon]]}]}]
+let sets = store.get("sets", null);
+if (!sets) {  // bản cũ chỉ có một danh sách
+  sets = [{ id: newId(), name: "Phố hay đi", roads: store.get("roads", []) }];
+  store.set("sets", sets); store.del("roads");
+}
+let activeSet = sets.find(s => s.id === store.get("activeSet")) || sets[0];
+let roads = activeSet.roads;
+let last = store.get("last", { time: 0, res: {} }); // res[roadId] = {ratio, cur, free, samples:[...]}
+const key = () => store.get("key", DEFAULT_KEY);
+const saveSets = () => { store.set("sets", sets); store.set("activeSet", activeSet.id); };
+const saveRoads = saveSets;
+
+// ---------- Hình học ----------
+const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dist(a, b) {
+  const x = rad(b[1] - a[1]) * Math.cos(rad((a[0] + b[0]) / 2)), y = rad(b[0] - a[0]);
+  return Math.hypot(x, y) * R;
+}
+function bearing(a, b) {
+  const x = (b[1] - a[1]) * Math.cos(rad(a[0])), y = b[0] - a[0];
+  return (deg(Math.atan2(x, y)) + 360) % 360;
+}
+function cumul(path) { const c = [0]; for (let i = 1; i < path.length; i++) c.push(c[i - 1] + dist(path[i - 1], path[i])); return c; }
+function pointAt(path, c, d) {
+  let i = 1; while (i < path.length - 1 && c[i] < d) i++;
+  const a = path[i - 1], b = path[i], seg = c[i] - c[i - 1] || 1, t = Math.min(1, Math.max(0, (d - c[i - 1]) / seg));
+  return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], brg: bearing(a, b) };
+}
+function slice(path, c, d0, d1) {
+  const out = [pointAt(path, c, d0).p];
+  for (let i = 0; i < path.length; i++) if (c[i] > d0 && c[i] < d1) out.push(path[i]);
+  out.push(pointAt(path, c, d1).p);
+  return out;
+}
+// các điểm cách đều ~STEP_M dọc phố; điểm i đại diện cho quãng [i*step, (i+1)*step]
+function samplesOf(path) {
+  const c = cumul(path), L = c[c.length - 1];
+  const n = Math.max(1, Math.round(L / STEP_M)), step = L / n;
+  return Array.from({ length: n }, (_, i) => ({ ...pointAt(path, c, (i + 0.5) * step), d0: i * step, d1: (i + 1) * step }));
+}
+const cleanName = s => (s || "").replace(/^(Phố|Đường)\s+/i, "").trim();
+// Tên chỗ giao ở một đầu phố: ưu tiên phố khác, rồi đến ngõ, cuối cùng mới là chính phố đó
+function crossName(j, own) {
+  const s = (j && j.addresses && j.addresses[0] && j.addresses[0].address.streetName) || "";
+  const o = cleanName(own).toLowerCase();
+  const score = x => (x.toLowerCase() === o ? 2 : 0) + (/^(ngõ|ngách|hẻm|dãy|khu|tập thể)\s/i.test(x) ? 1 : 0);
+  return s.split("&").map(x => cleanName(x.trim())).filter(Boolean).sort((a, b) => score(a) - score(b))[0] || "";
+}
+// "Điểm đầu → điểm cuối" theo chiều đã vẽ
+function endsOf(road) {
+  const multi = road.segs && road.segs.length > 1, e = road.ends || [];
+  return multi ? [road.segs[0].name, road.segs[road.segs.length - 1].name] : [e[0], e[1]];
+}
+const endsText = road => { const [a, b] = endsOf(road); return a && b ? `${a} → ${b}` : ""; };
+
+// Chia lộ trình thành từng phố theo chỉ dẫn rẽ của TomTom
+function splitStreets(path, ins) {
+  const c = cumul(path), len = x => c[x.to] - c[x.from];
+  let s = [];
+  ins.forEach((it, k) => {
+    const from = it.pointIndex, to = k + 1 < ins.length ? ins[k + 1].pointIndex : path.length - 1;
+    if (to > from) s.push({ name: cleanName(it.street), from, to });
+  });
+  s.forEach((x, i) => { if (!x.name) x.name = i ? s[i - 1].name : ""; });
+  while (s.length > 1) {
+    const i = s.findIndex(x => len(x) < MIN_SEG_M); if (i < 0) break;
+    if (i > 0) s[i - 1].to = s[i].to; else s[1].from = s[0].from;
+    s.splice(i, 1);
+  }
+  const out = [];
+  for (const x of s) { const p = out[out.length - 1]; if (p && p.name === x.name) p.to = x.to; else out.push({ ...x }); }
+  if (out.length && !out[0].name && out[1]) out[0].name = out[1].name;
+  return out.map(x => ({ ...x, len: Math.round(len(x)), on: true }));
+}
+
+// ---------- TomTom ----------
+class ApiError extends Error { constructor(msg, fatal) { super(msg); this.fatal = fatal; } }
+async function tt(url, body) {
+  let r;
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined;
+  try { r = await fetch(url + (url.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(key()), opt); }
+  catch { throw new ApiError("Không kết nối được. Kiểm tra mạng rồi quét lại.", true); }
+  if (r.status === 401 || r.status === 403) throw new ApiError("Key TomTom không dùng được. Kiểm tra lại key trong Cài đặt.", true);
+  if (r.status === 429) throw new ApiError("TomTom đang tạm chặn vì gọi quá nhiều. Thử lại sau ít phút.", true);
+  if (!r.ok) return null;  // ví dụ: điểm không nằm gần đường nào
+  return r.json();
+}
+const api = {
+  search: (q) => tt(`https://api.tomtom.com/search/2/search/${encodeURIComponent(q + ", Hà Nội")}.json?countrySet=VN&lat=${HN[0]}&lon=${HN[1]}&radius=40000&limit=6&language=vi-VN`),
+  street: (p) => tt(`https://api.tomtom.com/search/2/reverseGeocode/${p[0]},${p[1]}.json?language=vi-VN`),
+  // thời gian đi hết một đoạn, bám theo đúng các điểm của đoạn đó, có tính tắc đường lúc này
+  time: async (path) => {
+    const pts = [path[0]];
+    for (const p of path.slice(1, -1)) if (dist(pts[pts.length - 1], p) >= 20) pts.push(p);
+    pts.push(path[path.length - 1]);
+    const a = pts[0], b = pts[pts.length - 1];
+    const j = await tt(`https://api.tomtom.com/routing/1/calculateRoute/${a[0]},${a[1]}:${b[0]},${b[1]}/json?traffic=true&computeTravelTimeFor=all&travelMode=car`,
+      { supportingPoints: pts.map(p => ({ latitude: p[0], longitude: p[1] })) });
+    const s = j && j.routes && j.routes[0] && j.routes[0].summary;
+    if (!s || !s.travelTimeInSeconds) return null;
+    // xe phải đi vòng (ví dụ đoạn bị cấm) thì không tính
+    const len = cumul(path).pop();
+    if (Math.abs(s.lengthInMeters - len) > Math.max(60, len * 0.25)) return null;
+    return { t: s.travelTimeInSeconds, th: s.historicTrafficTravelTimeInSeconds || null,
+      t0: s.noTrafficTravelTimeInSeconds || s.travelTimeInSeconds, len: s.lengthInMeters };
+  },
+  cross: (p) => tt(`https://api.tomtom.com/search/2/reverseGeocode/crossStreet/${p[0]},${p[1]}.json?language=vi-VN&limit=1`),
+  route: (pts, mode) => tt(`https://api.tomtom.com/routing/1/calculateRoute/${pts.map(p => p[0] + "," + p[1]).join(":")}/json?routeType=shortest&traffic=false&travelMode=${mode}&instructionsType=text&language=vi-VN`),
+};
+
+// ---------- Quét ----------
+let scanning = false;
+
+// Màu của lớp giao thông TomTom (kiểu relative0) -> mức: xanh lá, vàng, cam, đỏ; trắng là vạch cấm đường
+function classify(r, g, b, a) {
+  if (a < 150) return null;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (mx > 200 && d < 30) return CLOSED;
+  if (d < 60) return null;
+  let h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  if (h < 0) h += 360;
+  if (h >= 70 && h <= 170) return 0;
+  if (h >= 37 && h < 70) return 1;
+  if (h >= 15 && h < 37) return 2;
+  if (h < 15 || h >= 320) return 3;
+  return null;
+}
+function tilePx(p) {  // toạ độ điểm ảnh toàn cục ở mức TILE_Z
+  const n = 256 * 2 ** TILE_Z, lr = rad(p[0]);
+  return [(p[1] + 180) / 360 * n, (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n];
+}
+async function loadTile(k) {
+  const [x, y] = k.split("/");
+  let r;
+  try { r = await fetch(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/${TILE_Z}/${x}/${y}.png?key=${encodeURIComponent(key())}`); }
+  catch { throw new ApiError("Không kết nối được. Kiểm tra mạng rồi quét lại.", true); }
+  if (r.status === 401 || r.status === 403) throw new ApiError("Key TomTom không dùng được. Kiểm tra lại key trong Cài đặt.", true);
+  if (r.status === 429) throw new ApiError("TomTom đang tạm chặn vì gọi quá nhiều. Thử lại sau ít phút.", true);
+  if (!r.ok) return null;
+  const bmp = await createImageBitmap(await r.blob());
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  return g.getImageData(0, 0, 256, 256).data;
+}
+// Tìm điểm ảnh có màu giao thông gần nhất quanh điểm (bán kính PROBE_PX)
+function probe(tiles, gx, gy) {
+  let best = NODATA, bestD = Infinity;
+  for (let dy = -PROBE_PX; dy <= PROBE_PX; dy++) for (let dx = -PROBE_PX; dx <= PROBE_PX; dx++) {
+    const d = dx * dx + dy * dy; if (d > PROBE_PX * PROBE_PX || d >= bestD) continue;
+    const X = Math.floor(gx) + dx, Y = Math.floor(gy) + dy;
+    const t = tiles.get(Math.floor(X / 256) + "/" + Math.floor(Y / 256)); if (!t) continue;
+    const i = ((Y & 255) * 256 + (X & 255)) * 4, c = classify(t[i], t[i + 1], t[i + 2], t[i + 3]);
+    if (c !== null) { best = c; bestD = d; }
+  }
+  return best;
+}
+// Tổng hợp: tỉ lệ chiều dài theo mức (chỉ tính phần có dữ liệu) và mức chung
+function summarize(lv) {
+  const n = [0, 0, 0, 0, 0]; let known = 0;
+  lv.forEach(v => { if (v >= 0) { n[v]++; known++; } });
+  if (!known) return { frac: null, level: null, closed: false };
+  const frac = n.slice(0, 4).map(x => x / known), traffic = known - n[CLOSED];
+  const score = traffic ? (n[1] + 2 * n[2] + 3 * n[3]) / traffic : null;
+  return { frac, closedFrac: n[CLOSED] / known, level: score == null ? null : Math.min(3, Math.round(score)), coverage: known / lv.length };
+}
+
+async function scanAll() {
+  if (scanning || !roads.length) return;
+  scanning = true; showErr(""); render();
+  const list = roads.slice(), plan = list.map(road => samplesOf(road.path).map(s => tilePx(s.p)));
+  const keys = new Set();
+  plan.flat().forEach(([gx, gy]) => {
+    for (const ox of [-PROBE_PX, PROBE_PX]) for (const oy of [-PROBE_PX, PROBE_PX])
+      keys.add(Math.floor((gx + ox) / 256) + "/" + Math.floor((gy + oy) / 256));
+  });
+  const tiles = new Map(), queue = [...keys];
+  let fatal = null;
+  async function worker() {
+    while (queue.length && !fatal) {
+      const k = queue.shift();
+      try { tiles.set(k, await loadTile(k)); } catch (e) { if (e.fatal) fatal = e; }
+    }
+  }
+  // thời gian đi: mỗi phố trong quãng một lượt (quãng một phố thì cả đoạn)
+  const jobs = [], tm = list.map(road => {
+    const c = cumul(road.path);
+    const parts = road.segs && road.segs.length > 1 ? road.segs.map(sg => slice(road.path, c, sg.d0, sg.d1)) : [road.path];
+    const out = parts.map(() => null);
+    parts.forEach((p, k) => jobs.push(async () => { out[k] = await api.time(p); }));
+    return out;
+  });
+  let endsChanged = false;
+  list.filter(r => !(r.segs && r.segs.length > 1)).forEach(road => {
+    road.ends = road.ends || [null, null];
+    [0, 1].forEach(k => {
+      if (road.ends[k] != null) return;
+      const p = k ? road.path[road.path.length - 1] : road.path[0];
+      jobs.unshift(async () => { const n = crossName(await api.cross(p), road.name); road.ends[k] = n; endsChanged = true; });
+    });
+  });
+  let timeErr = "";
+  async function timeWorker() {
+    while (jobs.length && !fatal) {
+      try { await jobs.shift()(); } catch (e) { if (e.fatal) timeErr = e.message; }
+    }
+  }
+  await Promise.all([...Array.from({ length: CONCURRENCY }, worker), ...Array.from({ length: 2 }, timeWorker)]);
+  scanning = false;
+  if (fatal) { showErr(fatal.message); render(); return; }
+  const res = {};
+  list.forEach((road, i) => {
+    const lv = plan[i].map(([gx, gy]) => probe(tiles, gx, gy));
+    res[road.id] = { lv, ...summarize(lv), tm: tm[i] };
+  });
+  last = { time: Date.now(), res: { ...last.res, ...res } };
+  store.set("last", last);
+  if (endsChanged) saveRoads();
+  render();
+  if (timeErr) showErr(timeErr);
+  // đang xem chi tiết thì cập nhật luôn
+  if ($("scr-detail").classList.contains("on") && roads.includes(detailRoad)) openDetail(detailRoad);
+}
+
+// ---------- Danh sách ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ICON_GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+const ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>';
+const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+const ICON_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+
+let editingList = false;
+function showErr(msg) { $("err").textContent = msg; $("err").hidden = !msg; }
+const hhmm = t => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const CLOSED_INFO = { name: "Cấm đường", color: "#5f6368" };
+const lvInfo = v => v == null || v < 0 ? NA : v === CLOSED ? CLOSED_INFO : LEVELS[v];
+const hasRes = r => r && r.lv && r.frac;
+const pct = x => Math.round(x * 100);
+// Thời gian: làm tròn từng phố ra phút, tổng là cộng các số đã làm tròn để khớp với từng dòng
+const mins = s => Math.max(1, Math.round(s / 60));
+function timeSum(parts) {
+  if (!parts || !parts.length || parts.some(x => !x)) return null;
+  const o = { m: 0, m0: 0, len: 0, t: 0 };
+  // mh: thời gian mọi ngày giờ này; kết quả quét cũ chưa có thì bỏ qua (null)
+  o.mh = 0;
+  parts.forEach(x => {
+    o.m += x.m != null ? x.m : mins(x.t); o.m0 += x.m0 != null ? x.m0 : mins(x.t0); o.len += x.len; o.t += x.t;
+    const h = x.mh !== undefined ? x.mh : x.th ? mins(x.th) : null;
+    o.mh = o.mh == null || h == null ? null : o.mh + h;
+  });
+  return o;
+}
+const timeText = x => x ? [`Đi hết ${x.m} phút`, x.mh != null ? `mọi ngày giờ này ${x.mh} phút` : "", `lúc vắng ${x.m0} phút`].filter(Boolean).join(" · ") : "";
+function levelName(r) {
+  if (!hasRes(r)) return "";
+  return r.level == null || r.closedFrac >= 0.5 ? "Cấm đường" : LEVELS[r.level].name;
+}
+// Chữ dưới mỗi phố: mức, tốc độ, rồi thời gian đi
+function infoHtml(r, x) {
+  const top = [levelName(r), x ? `tốc độ ${Math.round(x.len / x.t * 3.6)} km/h` : ""].filter(Boolean).join(" · ");
+  return [top, timeText(x)].filter(Boolean).map(esc).join("<br>") || "—";
+}
+// gom các điểm liền nhau cùng mức thành từng quãng
+function runs(lv) {
+  const out = [];
+  lv.forEach((v, i) => { const p = out[out.length - 1]; if (p && p.v === v) p.n++; else out.push({ v, i, n: 1 }); });
+  return out;
+}
+const barHtml = r => hasRes(r) ? runs(r.lv).map(x => `<i style="flex:${x.n};background:${lvInfo(x.v).color}"></i>`).join("") : "<i></i>";
+
+function render() {
+  $("set-name").textContent = activeSet.name;
+  $("btn-scan").disabled = scanning || !roads.length;
+  $("btn-scan").textContent = scanning ? "Đang quét…" : "Quét lại";
+  $("btn-editlist").hidden = !roads.length && !editingList;
+  $("btn-view").hidden = !roads.length;
+  $("btn-view").classList.toggle("on", detailView);
+  $("btn-editlist").textContent = editingList ? "Xong" : "Sửa";
+  $("btn-editlist").classList.toggle("on", editingList);
+  $("scan-time").textContent = last.time ? "Quét lúc " + hhmm(last.time) : "";
+  $("empty").hidden = roads.length > 0;
+  const times = roads.map(road => { const r = last.res[road.id]; return r ? timeSum(r.tm) : null; });
+  const tot = timeSum(times.filter(Boolean));
+  const a = roads.length ? endsOf(roads[0])[0] : "", b = roads.length ? endsOf(roads[roads.length - 1])[1] : "";
+  const span = a && b ? esc(`${a} → ${b}`) : "";
+  $("total").innerHTML = roads.length > 1 && tot
+    ? (span ? `<div class="sub">${span}</div>` : "") + `Cả quãng: <b>đi hết ${tot.m} phút</b>` + (tot.mh != null ? ` · mọi ngày giờ này ${tot.mh} phút` : "") + ` · lúc vắng ${tot.m0} phút` : "";
+  $("total").hidden = !$("total").innerHTML;
+  $("list").innerHTML = roads.map((road, i) => {
+    const r = hasRes(last.res[road.id]) ? last.res[road.id] : null, lv = lvInfo(r ? r.level : null);
+    const bar = barHtml(r);
+    return `<li class="card${scanning ? " stale" : ""}" data-id="${road.id}">
+      <div class="handle" title="Kéo để đổi thứ tự">${ICON_GRIP}</div>
+      <div class="body">
+        <div class="row1"><span class="name">${esc(road.name)}</span>
+          ${r ? `<span class="badge" style="background:${lv.color}">${lv.name}</span>` : ""}</div>
+        <div class="bar">${bar}</div>
+        <div class="sub">${endsText(road) ? esc(endsText(road)) + "<br>" : ""}${infoHtml(r, times[i])}</div>
+        ${detailView ? `<ul class="samples">${levelsHtml(road)}</ul>${streetsHtml(road) ? `<ul class="streets">${streetsHtml(road)}</ul>` : ""}` : ""}
+      </div>
+      ${editingList ? `<div class="side"><button class="icon del" data-del title="Xoá">${ICON_TRASH}</button></div>` :
+      `<div class="move">
+        <button class="icon" data-up ${i === 0 ? "disabled" : ""} title="Lên">${ICON_UP}</button>
+        <button class="icon" data-down ${i === roads.length - 1 ? "disabled" : ""} title="Xuống">${ICON_DOWN}</button>
+      </div>`}
+    </li>`;
+  }).join("");
+  drawListMap();
+}
+
+// Xem chi tiết ngay trên danh sách: chỉ vẽ lại từ lần quét gần nhất, không gọi TomTom
+let detailView = false, listLayers = [], listFitKey = "";
+function drawListMap() {
+  $("list-map-wrap").hidden = !detailView || !roads.length;
+  if ($("list-map-wrap").hidden) { listFitKey = ""; return; }
+  if (!maps.list) maps.list = makeMap("map-list");
+  listLayers.forEach(l => l.remove()); listLayers = [];
+  roads.forEach(road => drawRoad(maps.list, road, listLayers));
+  const k = roads.map(r => r.id + ":" + r.path.length).join(",");
+  setTimeout(() => {
+    maps.list.invalidateSize();
+    if (k !== listFitKey) { listFitKey = k; maps.list.fitBounds(L.latLngBounds(roads.flatMap(r => r.path)), { padding: [30, 30] }); }
+  }, 50);
+}
+$("btn-view").onclick = () => { detailView = !detailView; render(); };
+
+function move(from, to) {
+  if (to < 0 || to >= roads.length || from === to) return;
+  const [r] = roads.splice(from, 1); roads.splice(to, 0, r);
+  saveRoads(); render();
+}
+
+// Xoá có hoàn tác
+let toastTimer;
+function toast(text, undo) {
+  $("toast-text").textContent = text; $("toast").hidden = false;
+  $("toast-btn").hidden = !undo;
+  $("toast-btn").onclick = () => { undo(); $("toast").hidden = true; };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 6000);
+}
+function removeRoad(road) {
+  const set = activeSet, i = set.roads.indexOf(road); if (i < 0) return;
+  set.roads.splice(i, 1); saveSets(); render();
+  toast(`Đã xoá ${road.name}`, () => { set.roads.splice(Math.min(i, set.roads.length), 0, road); saveSets(); render(); });
+}
+
+$("list").addEventListener("click", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const i = roads.findIndex(r => r.id === card.dataset.id);
+  if (e.target.closest("[data-up]")) move(i, i - 1);
+  else if (e.target.closest("[data-down]")) move(i, i + 1);
+  else if (e.target.closest("[data-del]")) removeRoad(roads[i]);
+  else if (e.target.closest(".body") && !editingList) openDetail(roads[i]);
+});
+$("btn-editlist").onclick = () => { editingList = !editingList; render(); };
+
+// Kéo thả bằng tay cầm (chuột và cảm ứng)
+$("list").addEventListener("pointerdown", e => {
+  const h = e.target.closest(".handle"); if (!h) return;
+  e.preventDefault();
+  const card = h.closest(".card"), cards = [...$("list").children], from = cards.indexOf(card);
+  const rects = cards.map(c => c.getBoundingClientRect());
+  const step = rects[from].height + 10, startY = e.clientY;
+  let to = from;
+  card.classList.add("dragging");
+  try { h.setPointerCapture(e.pointerId); } catch {}
+  const onMove = ev => {
+    const dy = ev.clientY - startY, mid = rects[from].top + rects[from].height / 2 + dy;
+    card.style.transform = `translateY(${dy}px)`;
+    to = cards.filter((c, j) => j !== from && rects[j].top + rects[j].height / 2 < mid).length;
+    cards.forEach((c, j) => {
+      if (j === from) return;
+      const shift = (from < j && j <= to) ? -step : (to <= j && j < from) ? step : 0;
+      c.style.transform = shift ? `translateY(${shift}px)` : "";
+    });
+  };
+  const onUp = () => {
+    h.removeEventListener("pointermove", onMove);
+    h.removeEventListener("pointerup", onUp);
+    h.removeEventListener("pointercancel", onUp);
+    cards.forEach(c => c.style.transform = "");
+    card.classList.remove("dragging");
+    if (to !== from) move(from, to);
+  };
+  h.addEventListener("pointermove", onMove);
+  h.addEventListener("pointerup", onUp);
+  h.addEventListener("pointercancel", onUp);
+});
+
+// ---------- Bộ phố ----------
+function renderSets() {
+  $("sets").innerHTML = sets.map(s => `<li class="${s === activeSet ? "cur" : ""}" data-id="${s.id}">
+    <button class="open"><b>${esc(s.name)}</b><span class="sub">${s.roads.length} phố</span></button>
+    <button class="icon" data-rename title="Đổi tên">${ICON_PEN}</button>
+    <button class="icon del" data-delset title="Xoá bộ" ${sets.length < 2 ? "disabled" : ""}>${ICON_TRASH}</button>
+  </li>`).join("");
+}
+function openSet(s) {
+  activeSet = s; roads = s.roads; editingList = false;
+  saveSets(); render(); scanAll();
+}
+$("btn-sets").onclick = () => { renderSets(); $("dlg-sets").showModal(); };
+$("sets").addEventListener("click", e => {
+  const li = e.target.closest("li"); if (!li) return;
+  const s = sets.find(x => x.id === li.dataset.id);
+  if (e.target.closest("[data-rename]")) {
+    const n = prompt("Tên bộ", s.name);
+    if (n && n.trim()) { s.name = n.trim(); saveSets(); renderSets(); render(); }
+  } else if (e.target.closest("[data-delset]")) {
+    if (sets.length < 2 || !confirm(`Xoá bộ ${s.name}?`)) return;
+    sets = sets.filter(x => x !== s);
+    if (s === activeSet) openSet(sets[0]); else saveSets();
+    renderSets();
+  } else if (e.target.closest(".open")) {
+    $("dlg-sets").close();
+    if (s !== activeSet) openSet(s);
+  }
+});
+function addSet(name, roadsCopy) {
+  const s = { id: newId(), name, roads: roadsCopy };
+  sets.push(s); $("dlg-sets").close(); openSet(s);
+}
+$("btn-set-copy").onclick = () => {
+  const n = prompt("Tên bộ mới", activeSet.name + " (2)"); if (!n || !n.trim()) return;
+  const copy = roads.map(r => {
+    const c = { ...r, id: newId() };
+    if (last.res[r.id]) last.res[c.id] = last.res[r.id];
+    return c;
+  });
+  store.set("last", last);
+  addSet(n.trim(), copy);
+};
+$("btn-set-new").onclick = () => {
+  const n = prompt("Tên bộ mới", ""); if (!n || !n.trim()) return;
+  addSet(n.trim(), []);
+};
+
+// ---------- Điều hướng ----------
+function show(id, roadId) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  store.set("screen", { id, roadId: roadId || null });
+  setTimeout(() => { maps.edit && maps.edit.invalidateSize(); maps.detail && maps.detail.invalidateSize(); }, 0);
+}
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { show("scr-list"); render(); });
+
+const maps = {};
+function makeMap(el) {
+  const v = store.get("mapView", null);
+  const m = L.map(el, { zoomControl: false }).setView(v ? v.c : HN, v ? v.z : 14);
+  // OpenStreetMap chặn khi mở app từ file trên máy, nên dùng bản đồ TomTom (cùng key)
+  L.tileLayer(`https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=${encodeURIComponent(key())}`,
+    { maxZoom: 22, maxNativeZoom: 22, attribution: "© TomTom" }).addTo(m);
+  m.on("moveend", () => { const c = m.getCenter(); store.set("mapView", { c: [c.lat, c.lng], z: m.getZoom() }); });
+  L.control.zoom({ position: "bottomleft" }).addTo(m);
+  return m;
+}
+
+// ---------- Thêm / vẽ lại ----------
+// segs: các phố trên lộ trình [{name, from, to, len, on}] (from/to là chỉ số điểm trong path)
+const edit = { road: null, pts: [], path: null, segs: [], layers: [], nameTouched: false, seq: 0 };
+// saveMode: "split" = lưu từng phố thành ô riêng, "route" = lưu cả quãng thành một ô (nhớ lựa chọn lần trước)
+let saveMode = store.get("saveMode", "split");
+const canChoose = () => !edit.road && edit.segs.length > 1;
+const multiMode = () => canChoose() && saveMode === "split";
+const routeName = () => edit.segs.length > 1 ? `${edit.segs[0].name} → ${edit.segs[edit.segs.length - 1].name}` : (edit.segs[0] ? edit.segs[0].name : "");
+
+// Bản nháp đang chấm dở được giữ lại (kể cả khi đóng app) cho đến khi bấm Lưu
+function saveDraft() {
+  store.set("draft", { roadId: edit.road ? edit.road.id : null, pts: edit.pts, path: edit.path, segs: edit.segs,
+    name: $("road-name").value, nameTouched: edit.nameTouched });
+}
+
+function openEdit(road) {
+  show("scr-edit", road && road.id);
+  if (!maps.edit) {
+    maps.edit = makeMap("map-edit");
+    maps.edit.on("click", e => { edit.pts.push([e.latlng.lat, e.latlng.lng]); updateRoute(); });
+  }
+  const dr = store.get("draft", null);
+  const draft = dr && dr.roadId === (road ? road.id : null) ? dr : null;
+  edit.road = road || null;
+  if (draft) {
+    edit.pts = draft.pts; edit.path = draft.path; edit.segs = draft.segs || []; edit.nameTouched = draft.nameTouched;
+    $("road-name").value = draft.name;
+  } else {
+    edit.pts = road ? road.pts.map(p => p.slice()) : [];
+    edit.path = road ? road.path : null;
+    edit.segs = [];
+    edit.nameTouched = !!road;
+    $("road-name").value = road ? road.name : "";
+  }
+  $("edit-title").textContent = road ? "Vẽ lại" : "Thêm phố";
+  $("search").value = ""; $("results").hidden = true;
+  drawEdit();
+  setTimeout(() => { maps.edit.invalidateSize(); if (road && !draft) maps.edit.fitBounds(L.latLngBounds(road.path), { padding: [40, 40] }); }, 50);
+}
+
+const SEG_COLORS = ["#1f6feb", "#8e44ad", "#e67e22", "#16a085", "#c0392b", "#2c3e50"];
+function drawEdit() {
+  edit.layers.forEach(l => l.remove()); edit.layers = [];
+  if (edit.path) {
+    if (multiMode()) edit.segs.forEach((s, i) => edit.layers.push(L.polyline(edit.path.slice(s.from, s.to + 1),
+      { color: SEG_COLORS[i % SEG_COLORS.length], weight: 6, opacity: s.on ? .85 : .25 }).addTo(maps.edit)));
+    else edit.layers.push(L.polyline(edit.path, { color: "#1f6feb", weight: 6, opacity: .8 }).addTo(maps.edit));
+  }
+  edit.pts.forEach(p => edit.layers.push(L.marker(p, { icon: L.divIcon({ className: "", html: '<div class="pin"></div>', iconSize: [14, 14] }) }).addTo(maps.edit)));
+  $("edit-hint").textContent = edit.pts.length === 0 ? "Chấm lần lượt các điểm trên quãng đường."
+    : edit.pts.length === 1 ? "Chấm điểm tiếp theo."
+    : canChoose() && saveMode === "route" ? "Đi qua: " + edit.segs.map(s => s.name || "—").join(", ")
+    : "Chấm tiếp để đi thêm, hoặc bấm Lưu.";
+  const multi = multiMode();
+  $("mode").hidden = !canChoose();
+  $("mode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === saveMode));
+  $("name-label").textContent = canChoose() ? "Tên quãng" : "Tên phố";
+  $("single").hidden = multi; $("multi").hidden = !multi;
+  if (multi) $("segs").innerHTML = edit.segs.map((s, i) => `<li data-i="${i}">
+      <input type="checkbox" ${s.on ? "checked" : ""}>
+      <span class="dot" style="background:${SEG_COLORS[i % SEG_COLORS.length]}"></span>
+      <input type="text" value="${esc(s.name)}">
+      <span class="len">${s.len >= 1000 ? (s.len / 1000).toFixed(1) + " km" : s.len + " m"}</span></li>`).join("");
+  $("btn-undo").disabled = edit.pts.length === 0;
+  $("btn-clear").disabled = edit.pts.length === 0;
+  $("btn-save").disabled = !edit.path || edit.pts.length < 2;
+  $("btn-save").textContent = multi ? `Lưu ${edit.segs.filter(s => s.on).length} phố` : "Lưu";
+  saveDraft();
+}
+$("mode").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  saveMode = b.dataset.m; store.set("saveMode", saveMode);
+  if (!edit.nameTouched) $("road-name").value = routeName();
+  drawEdit();
+});
+$("segs").addEventListener("change", e => {
+  const li = e.target.closest("li"); if (!li) return;
+  const s = edit.segs[li.dataset.i];
+  if (e.target.type === "checkbox") { s.on = e.target.checked; drawEdit(); }
+});
+$("segs").addEventListener("input", e => {
+  const li = e.target.closest("li"); if (!li || e.target.type !== "text") return;
+  edit.segs[li.dataset.i].name = e.target.value; saveDraft();
+});
+
+async function updateRoute() {
+  const seq = ++edit.seq;
+  edit.path = null; edit.segs = []; drawEdit();
+  if (edit.pts.length < 2) return;
+  showErr("");
+  try {
+    let r = await routeOf(edit.pts, "car");
+    // đường một chiều có thể làm ô tô đi vòng: thử lại theo đường đi bộ
+    const direct = edit.pts.slice(1).reduce((a, p, i) => a + dist(edit.pts[i], p), 0);
+    if (!r || cumul(r.path).pop() > direct * 1.5) r = (await routeOf(edit.pts, "pedestrian")) || r;
+    if (seq !== edit.seq) return;
+    edit.path = r ? r.path : edit.pts.slice();
+    edit.segs = r ? r.segs : [];
+    if (!edit.nameTouched) {
+      let name = routeName();
+      if (!name && !edit.segs.length) {
+        const c = cumul(edit.path), mid = pointAt(edit.path, c, c[c.length - 1] / 2).p;
+        const d = await api.street(mid);
+        name = cleanName(d && d.addresses && d.addresses[0] && d.addresses[0].address.streetName);
+        if (seq !== edit.seq) return;
+      }
+      if (name) $("road-name").value = name;
+    }
+    drawEdit();
+  } catch (e) { if (seq === edit.seq) alert(e.message); }
+}
+async function routeOf(pts, mode) {
+  const d = await api.route(pts, mode);
+  if (!d || !d.routes) return null;
+  const rt = d.routes[0];
+  const path = rt.legs.flatMap(l => l.points.map(p => [p.latitude, p.longitude]));
+  const ins = (rt.guidance && rt.guidance.instructions) || [];
+  return { path, segs: ins.length ? splitStreets(path, ins) : [] };
+}
+
+$("road-name").addEventListener("input", () => { edit.nameTouched = true; saveDraft(); });
+$("btn-undo").onclick = () => { edit.pts.pop(); updateRoute(); };
+$("btn-clear").onclick = () => { edit.pts = []; if (!edit.road) { edit.nameTouched = false; $("road-name").value = ""; } updateRoute(); };
+$("btn-save").onclick = () => {
+  if (multiMode()) {
+    const chosen = edit.segs.filter(s => s.on);
+    if (!chosen.length) { alert("Chọn ít nhất một phố."); return; }
+    if (chosen.some(s => !s.name.trim())) { alert("Nhập tên cho các phố đã chọn."); return; }
+    for (const s of chosen) {
+      const path = edit.path.slice(s.from, s.to + 1), i = edit.segs.indexOf(s);
+      const ends = [i > 0 ? edit.segs[i - 1].name : null, i < edit.segs.length - 1 ? edit.segs[i + 1].name : null];
+      roads.push({ id: newId(), name: s.name.trim(), pts: [path[0], path[path.length - 1]], path, ends });
+    }
+  } else {
+    const name = $("road-name").value.trim();
+    if (!name) { alert(canChoose() ? "Nhập tên quãng." : "Nhập tên phố."); $("road-name").focus(); return; }
+    // ghi lại các phố trên quãng (theo mét dọc đường) để xem riêng từng phố ở màn chi tiết
+    const c = cumul(edit.path);
+    const segs = edit.segs.length > 1 ? edit.segs.map(s => ({ name: s.name, d0: c[s.from], d1: c[s.to] })) : null;
+    if (edit.road) {
+      Object.assign(edit.road, { name, pts: edit.pts, path: edit.path, segs, ends: null });
+      delete last.res[edit.road.id];
+    } else {
+      roads.push({ id: newId(), name, pts: edit.pts, path: edit.path, segs });
+    }
+  }
+  store.del("draft");
+  saveRoads(); show("scr-list"); render(); scanAll();
+};
+
+// Tìm phố
+let searchTimer;
+$("search").addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  const q = e.target.value.trim();
+  if (q.length < 2) { $("results").hidden = true; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const d = await api.search(q);
+      const items = (d && d.results || []).filter(r => r.position);
+      $("results").innerHTML = items.map((r, i) =>
+        `<div data-i="${i}">${esc(r.address.freeformAddress || r.address.streetName || q)}</div>`).join("");
+      $("results").hidden = !items.length;
+      $("results").onclick = ev => {
+        const r = items[ev.target.dataset.i]; if (!r) return;
+        $("results").hidden = true; $("search").blur();
+        if (r.viewport) maps.edit.fitBounds([[r.viewport.btmRightPoint.lat, r.viewport.topLeftPoint.lon],
+          [r.viewport.topLeftPoint.lat, r.viewport.btmRightPoint.lon]]);
+        else maps.edit.setView([r.position.lat, r.position.lon], 17);
+      };
+    } catch (err) { alert(err.message); }
+  }, 350);
+});
+
+// ---------- Chi tiết ----------
+let detailRoad = null, detailLayers = [], trafficLayer = null;
+
+// Kết quả quét của một phố (bỏ qua nếu phố đã vẽ lại sau lần quét)
+function resOf(road) {
+  const r0 = last.res[road.id], ss = samplesOf(road.path), c = cumul(road.path);
+  const r = hasRes(r0) && r0.lv.length === ss.length ? r0 : null;
+  const tm = r0 && r0.tm && r0.tm.length === (road.segs && road.segs.length > 1 ? road.segs.length : 1) ? r0.tm : null;
+  return { r, ss, c, tm };
+}
+// Leaflet vẽ SVG nên cần mã màu thật, không dùng được var(--...)
+const realColor = col => col.startsWith("var(") ? getComputedStyle(document.documentElement).getPropertyValue(col.slice(4, -1)).trim() : col;
+function drawRoad(map, road, layers) {
+  const { r, ss, c } = resOf(road);
+  if (r) runs(r.lv).forEach(x => layers.push(L.polyline(slice(road.path, c, ss[x.i].d0, ss[x.i + x.n - 1].d1),
+    { color: realColor(lvInfo(x.v).color), weight: 7, opacity: .9 }).addTo(map)));
+  else layers.push(L.polyline(road.path, { color: "#9aa0a6", weight: 7, opacity: .9 }).addTo(map));
+  // mũi tên chỉ chiều đi, cách đều dọc đường
+  const len = c[c.length - 1], n = Math.min(8, Math.max(1, Math.round(len / 400)));
+  for (let k = 0; k < n; k++) {
+    const q = pointAt(road.path, c, (k + 0.5) * len / n);
+    layers.push(L.marker(q.p, { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8],
+      html: `<svg class="arrow" viewBox="0 0 16 16" style="transform:rotate(${q.brg}deg)"><path d="M4 11l4-6 4 6"/></svg>` }) }).addTo(map));
+  }
+  // điểm đầu: vòng trắng; điểm cuối: chấm đen
+  const [a, b] = endsOf(road), end = (pt, cls, tip) => {
+    const m = L.marker(pt, { keyboard: false, icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<div class="${cls}"></div>` }) });
+    if (tip) m.bindTooltip(esc(tip), { direction: "top", offset: [0, -8] });
+    layers.push(m.addTo(map));
+  };
+  end(road.path[0], "pt-start", a);
+  end(road.path[road.path.length - 1], "pt-end", b);
+}
+function sumLine(road) {
+  const { c, tm } = resOf(road), len = c[c.length - 1];
+  return (endsText(road) ? esc(endsText(road)) + "<br>" : "") + esc([len >= 1000 ? (len / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(len) + " m", timeText(timeSum(tm))].filter(Boolean).join(" · "));
+}
+// chiều dài theo từng mức
+function levelsHtml(road) {
+  const { r, ss, c } = resOf(road); if (!r) return "";
+  const step = ss.length ? c[c.length - 1] / ss.length : 0, n = {};
+  r.lv.forEach(v => n[v] = (n[v] || 0) + 1);
+  return [3, 2, 1, 0, CLOSED, NODATA].filter(v => n[v]).map(v =>
+    `<li><span class="dot" style="background:${lvInfo(v).color}"></span>
+      ${lvInfo(v).name}: ${Math.round(n[v] * step)} m (${pct(n[v] / r.lv.length)}%)</li>`).join("");
+}
+// quãng đi qua nhiều phố: tình trạng từng phố
+function streetsHtml(road) {
+  const { r, ss, tm } = resOf(road);
+  if (!r || !road.segs || road.segs.length < 2) return "";
+  return road.segs.map((sg, k) => {
+    const lv = r.lv.filter((_, i) => { const m = (ss[i].d0 + ss[i].d1) / 2; return m >= sg.d0 && m < sg.d1; });
+    const sr = lv.length ? { lv, ...summarize(lv) } : null;
+    return `<li><div class="row1"><span class="name">${esc(sg.name || "—")}</span>
+      ${sr && sr.level != null ? `<span class="badge" style="background:${lvInfo(sr.level).color}">${lvInfo(sr.level).name}</span>` : ""}</div>
+      <div class="bar">${barHtml(sr)}</div><div class="sub">${infoHtml(sr, tm && tm[k] ? timeSum([tm[k]]) : null)}</div></li>`;
+  }).join("");
+}
+
+function openDetail(road) {
+  detailRoad = road;
+  show("scr-detail", road.id);
+  if (!maps.detail) maps.detail = makeMap("map-detail");
+  $("detail-title").textContent = road.name;
+  detailLayers.forEach(l => l.remove()); detailLayers = [];
+  drawRoad(maps.detail, road, detailLayers);
+  setTimeout(() => { maps.detail.invalidateSize(); maps.detail.fitBounds(L.latLngBounds(road.path), { padding: [40, 40] }); }, 50);
+  const lv = lvInfo(resOf(road).r ? resOf(road).r.level : null);
+  $("detail-sum").innerHTML = sumLine(road);
+  $("detail-badge").textContent = lv.name;
+  $("detail-badge").style.background = lv.color;
+  $("detail-samples").innerHTML = levelsHtml(road);
+  const st = streetsHtml(road);
+  $("detail-streets").innerHTML = st;
+  $("detail-streets").hidden = !st;
+}
+
+$("btn-layer").onclick = () => {
+  const on = !trafficLayer;
+  if (on) trafficLayer = L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${encodeURIComponent(key())}`,
+    { maxZoom: 22, opacity: .85 }).addTo(maps.detail);
+  else { trafficLayer.remove(); trafficLayer = null; }
+  $("btn-layer").classList.toggle("on", on);
+};
+$("btn-rename").onclick = () => {
+  const n = prompt("Tên phố", detailRoad.name);
+  if (n && n.trim()) { detailRoad.name = n.trim(); saveRoads(); $("detail-title").textContent = detailRoad.name; }
+};
+$("btn-redraw").onclick = () => openEdit(detailRoad);
+$("btn-delete").onclick = () => { const r = detailRoad; show("scr-list"); removeRoad(r); };
+
+// ---------- Cài đặt ----------
+$("btn-settings").onclick = () => { $("key-input").value = key(); $("dlg-settings").showModal(); };
+$("btn-key-save").onclick = () => {
+  const k = $("key-input").value.trim();
+  if (!k) { alert("Nhập key TomTom."); return; }
+  store.set("key", k); $("dlg-settings").close(); scanAll();
+};
+
+$("btn-add").onclick = () => openEdit(null);
+$("btn-scan").onclick = scanAll;
+
+// Nút Back của Android: đóng hộp thoại / quay về danh sách; trả false thì thoát app
+window.TH_androidBack = () => {
+  const dlg = document.querySelector("dialog[open]");
+  if (dlg) { dlg.close(); return true; }
+  const scr = document.querySelector(".screen.on");
+  if (scr && scr.id !== "scr-list") { scr.querySelector("[data-back]").click(); return true; }
+  if (editingList) { $("btn-editlist").click(); return true; }
+  return false;
+};
+
+// ---------- Mở app: quét một lần ----------
+render();
+{ // mở lại đúng màn đang xem lần trước
+  const sc = store.get("screen", null), road = sc && roads.find(r => r.id === sc.roadId);
+  if (sc && sc.id === "scr-edit") openEdit(road || null);
+  else if (sc && sc.id === "scr-detail" && road) openDetail(road);
+}
+scanAll();
+document.addEventListener("visibilitychange", () => {
+  // quay lại app sau hơn 5 phút thì quét lại
+  if (!document.hidden && Date.now() - last.time > 5 * 60 * 1000) scanAll();
+});
+</script>
+</body>
+</html>

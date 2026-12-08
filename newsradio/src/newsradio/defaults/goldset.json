@@ -1,0 +1,642 @@
+[
+  {
+    "a_id": 2418,
+    "b_id": 1316,
+    "a_title": "Nam A Bank: lợi nhuận 6 tháng tăng 25% và hướng tới các mục tiêu tăng trưởng mới",
+    "b_title": "Nam A Bank lãi trước thuế 3.159 tỷ đồng nửa đầu năm",
+    "cosine": 0.648,
+    "label": true
+  },
+  {
+    "a_id": 2327,
+    "b_id": 276,
+    "a_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "b_title": "Đề xuất tích hợp 4 Chương trình mục tiêu quốc gia thành 1 chương trình",
+    "cosine": 0.6093,
+    "label": true
+  },
+  {
+    "a_id": 320,
+    "b_id": 154,
+    "a_title": "Vụ nữ nhân viên thư viện tử vong: Nghi phạm là giáo viên thể dục",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.5915,
+    "label": true
+  },
+  {
+    "a_id": 2328,
+    "b_id": 286,
+    "a_title": "14h30 chiều nay, thí sinh Tuyên Quang thi lại môn Toán",
+    "b_title": "[Video] Hơn 320 thí sinh tại Tuyên Quang thi tốt nghiệp THPT lần 2",
+    "cosine": 0.5852,
+    "label": true
+  },
+  {
+    "a_id": 262,
+    "b_id": 2324,
+    "a_title": "Học sinh Việt Nam đạt 3 huy chương Olympic Tin học quốc tế năm 2026",
+    "b_title": "Việt Nam trong nhóm 8 quốc gia dẫn đầu Olympic Tin học quốc tế",
+    "cosine": 0.5837,
+    "label": true
+  },
+  {
+    "a_id": 276,
+    "b_id": 158,
+    "a_title": "Đề xuất tích hợp 4 Chương trình mục tiêu quốc gia thành 1 chương trình",
+    "b_title": "Thống nhất trình Quốc hội tích hợp 4 chương trình mục tiêu quốc gia thành 1 với hơn 800.000 tỉ đồng",
+    "cosine": 0.5761,
+    "label": true
+  },
+  {
+    "a_id": 285,
+    "b_id": 2346,
+    "a_title": "Hơn 20 chuyến bay đi/đến Tân Sơn Nhất bị ảnh hưởng do người dân thả diều gắn đèn",
+    "b_title": "Bao nhiêu chuyến bay ở Tân Sơn Nhất bị ảnh hưởng vì 3 con diều?",
+    "cosine": 0.5577,
+    "label": true
+  },
+  {
+    "a_id": 278,
+    "b_id": 185,
+    "a_title": "Vụ lật ca-nô ở Phú Quốc làm 15 du khách Ấn Độ tử vong: Do thời tiết xấu và chủ quan của thuyền trưởng",
+    "b_title": "Vụ lật ca nô ở Phú Quốc: Tạm giam thuyền trưởng Nguyễn Hồng Hải",
+    "cosine": 0.5503,
+    "label": true
+  },
+  {
+    "a_id": 278,
+    "b_id": 318,
+    "a_title": "Vụ lật ca-nô ở Phú Quốc làm 15 du khách Ấn Độ tử vong: Do thời tiết xấu và chủ quan của thuyền trưởng",
+    "b_title": "Thuyền trưởng chủ quan khiến ca nô lật, 15 du khách tử vong ở Phú Quốc",
+    "cosine": 0.5465,
+    "label": true
+  },
+  {
+    "a_id": 2382,
+    "b_id": 276,
+    "a_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "b_title": "Đề xuất tích hợp 4 Chương trình mục tiêu quốc gia thành 1 chương trình",
+    "cosine": 0.5348,
+    "label": true
+  },
+  {
+    "a_id": 2324,
+    "b_id": 132,
+    "a_title": "Việt Nam trong nhóm 8 quốc gia dẫn đầu Olympic Tin học quốc tế",
+    "b_title": "Việt Nam lọt tốp 8 Olympic tin học quốc tế, có nam sinh giành 2 huy chương vàng trong 1 tuần",
+    "cosine": 0.5235,
+    "label": true
+  },
+  {
+    "a_id": 312,
+    "b_id": 2317,
+    "a_title": "Công an làm việc với 3 người thả diều khiến Tân Sơn Nhất phải tạm dừng bay",
+    "b_title": "Công an làm việc với 3 người thả diều khiến sân bay Tân Sơn Nhất tạm ngừng hoạt động",
+    "cosine": 0.5212,
+    "label": true
+  },
+  {
+    "a_id": 2327,
+    "b_id": 158,
+    "a_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "b_title": "Thống nhất trình Quốc hội tích hợp 4 chương trình mục tiêu quốc gia thành 1 với hơn 800.000 tỉ đồng",
+    "cosine": 0.517,
+    "label": true
+  },
+  {
+    "a_id": 2338,
+    "b_id": 154,
+    "a_title": "Nam giáo viên khai quá trình sát hại, phi tang thi thể nữ nhân viên thư viện cùng trường",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.5117,
+    "label": true
+  },
+  {
+    "a_id": 320,
+    "b_id": 2338,
+    "a_title": "Vụ nữ nhân viên thư viện tử vong: Nghi phạm là giáo viên thể dục",
+    "b_title": "Nam giáo viên khai quá trình sát hại, phi tang thi thể nữ nhân viên thư viện cùng trường",
+    "cosine": 0.4951,
+    "label": true
+  },
+  {
+    "a_id": 262,
+    "b_id": 132,
+    "a_title": "Học sinh Việt Nam đạt 3 huy chương Olympic Tin học quốc tế năm 2026",
+    "b_title": "Việt Nam lọt tốp 8 Olympic tin học quốc tế, có nam sinh giành 2 huy chương vàng trong 1 tuần",
+    "cosine": 0.4931,
+    "label": true
+  },
+  {
+    "a_id": 2382,
+    "b_id": 158,
+    "a_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "b_title": "Thống nhất trình Quốc hội tích hợp 4 chương trình mục tiêu quốc gia thành 1 với hơn 800.000 tỉ đồng",
+    "cosine": 0.4874,
+    "label": true
+  },
+  {
+    "a_id": 262,
+    "b_id": 14,
+    "a_title": "Học sinh Việt Nam đạt 3 huy chương Olympic Tin học quốc tế năm 2026",
+    "b_title": "Học sinh Việt đứng top 8 Olympic Tin học quốc tế",
+    "cosine": 0.4867,
+    "label": true
+  },
+  {
+    "a_id": 316,
+    "b_id": 282,
+    "a_title": "Lần đầu tiên Diễn đàn Trí tuệ nhân tạo quốc tế WAN-IFRA tổ chức tại Việt Nam",
+    "b_title": "Báo chí phải giữ vững sự thật, niềm tin và tính nhân văn trong kỷ nguyên AI",
+    "cosine": 0.4785,
+    "label": true
+  },
+  {
+    "a_id": 176,
+    "b_id": 40,
+    "a_title": "Nicole Kidman: “Tôi từng được khuyên đừng lấy Tom Cruise”",
+    "b_title": "Nicole Kidman: Tôi từng được khuyên đừng cưới Tom Cruise",
+    "cosine": 0.4714,
+    "label": true
+  },
+  {
+    "a_id": 2420,
+    "b_id": 276,
+    "a_title": "Thu gọn đầu mối: Tích hợp 4 chương trình mục tiêu quốc gia thành 1 chương trình",
+    "b_title": "Đề xuất tích hợp 4 Chương trình mục tiêu quốc gia thành 1 chương trình",
+    "cosine": 0.4503,
+    "label": true
+  },
+  {
+    "a_id": 274,
+    "b_id": 295,
+    "a_title": "Lấy mẫu sinh phẩm xác định danh tính 97 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ xã Krông Bông",
+    "b_title": "Điện Biên bàn giao 876 mẫu hài cốt liệt sĩ được thu nhận từ Nghĩa trang liệt sĩ Độc Lập để phục vụ giám định ADN",
+    "cosine": 0.4488,
+    "label": false
+  },
+  {
+    "a_id": 132,
+    "b_id": 14,
+    "a_title": "Việt Nam lọt tốp 8 Olympic tin học quốc tế, có nam sinh giành 2 huy chương vàng trong 1 tuần",
+    "b_title": "Học sinh Việt đứng top 8 Olympic Tin học quốc tế",
+    "cosine": 0.4381,
+    "label": true
+  },
+  {
+    "a_id": 2317,
+    "b_id": 285,
+    "a_title": "Công an làm việc với 3 người thả diều khiến sân bay Tân Sơn Nhất tạm ngừng hoạt động",
+    "b_title": "Hơn 20 chuyến bay đi/đến Tân Sơn Nhất bị ảnh hưởng do người dân thả diều gắn đèn",
+    "cosine": 0.4312,
+    "label": true
+  },
+  {
+    "a_id": 131,
+    "b_id": 2356,
+    "a_title": "Cận cảnh 'siêu xe robot' vào trận chữa cháy ở Nghệ An",
+    "b_title": "Robot chữa cháy giữa ‘biển lửa’ tại kho xăng dầu",
+    "cosine": 0.4298,
+    "label": true
+  },
+  {
+    "a_id": 312,
+    "b_id": 2346,
+    "a_title": "Công an làm việc với 3 người thả diều khiến Tân Sơn Nhất phải tạm dừng bay",
+    "b_title": "Bao nhiêu chuyến bay ở Tân Sơn Nhất bị ảnh hưởng vì 3 con diều?",
+    "cosine": 0.4269,
+    "label": true
+  },
+  {
+    "a_id": 2679,
+    "b_id": 2681,
+    "a_title": "Clacton byelection: Farage beats Count Binface but skips result announcement – UK politics live",
+    "b_title": "Nigel Farage wins Clacton byelection in contest boycotted by every other major party",
+    "cosine": 0.4207,
+    "label": true
+  },
+  {
+    "a_id": 312,
+    "b_id": 285,
+    "a_title": "Công an làm việc với 3 người thả diều khiến Tân Sơn Nhất phải tạm dừng bay",
+    "b_title": "Hơn 20 chuyến bay đi/đến Tân Sơn Nhất bị ảnh hưởng do người dân thả diều gắn đèn",
+    "cosine": 0.4171,
+    "label": true
+  },
+  {
+    "a_id": 2324,
+    "b_id": 14,
+    "a_title": "Việt Nam trong nhóm 8 quốc gia dẫn đầu Olympic Tin học quốc tế",
+    "b_title": "Học sinh Việt đứng top 8 Olympic Tin học quốc tế",
+    "cosine": 0.4152,
+    "label": true
+  },
+  {
+    "a_id": 2338,
+    "b_id": 281,
+    "a_title": "Nam giáo viên khai quá trình sát hại, phi tang thi thể nữ nhân viên thư viện cùng trường",
+    "b_title": "Đắk Lắk: Đã tìm thấy thi thể nhân viên thư viện mất tích bí ẩn",
+    "cosine": 0.4102,
+    "label": true
+  },
+  {
+    "a_id": 169,
+    "b_id": 284,
+    "a_title": "3 tàu cá bốc cháy lúc rạng sáng ở Ninh Bình",
+    "b_title": "Bộ đội Biên phòng Ninh Bình cứu nạn, cứu hộ kịp thời 3 tàu cá bị cháy",
+    "cosine": 0.403,
+    "label": true
+  },
+  {
+    "a_id": 318,
+    "b_id": 185,
+    "a_title": "Thuyền trưởng chủ quan khiến ca nô lật, 15 du khách tử vong ở Phú Quốc",
+    "b_title": "Vụ lật ca nô ở Phú Quốc: Tạm giam thuyền trưởng Nguyễn Hồng Hải",
+    "cosine": 0.4029,
+    "label": true
+  },
+  {
+    "a_id": 271,
+    "b_id": 284,
+    "a_title": "[Video] TP Hồ Chí Minh: Kịp thời bảo vệ hơn 600m² nhà xưởng trong vụ cháy",
+    "b_title": "Bộ đội Biên phòng Ninh Bình cứu nạn, cứu hộ kịp thời 3 tàu cá bị cháy",
+    "cosine": 0.4003,
+    "label": false
+  },
+  {
+    "a_id": 264,
+    "b_id": 295,
+    "a_title": "Thái Nguyên động viên lực lượng thực hiện “Chiến dịch 500 ngày đêm”",
+    "b_title": "Điện Biên bàn giao 876 mẫu hài cốt liệt sĩ được thu nhận từ Nghĩa trang liệt sĩ Độc Lập để phục vụ giám định ADN",
+    "cosine": 0.4001,
+    "label": false
+  },
+  {
+    "a_id": 2352,
+    "b_id": 2353,
+    "a_title": "HLV Tan Cheng Hoe lạc quan, tin dàn dự bị của Malaysia sẽ đánh bại đội tuyển Việt Nam",
+    "b_title": "Truyền thông Malaysia: Bầy hổ phải chấm dứt 12 năm bị tuyển Việt Nam 'bắt nạt'",
+    "cosine": 0.3948,
+    "label": true
+  },
+  {
+    "a_id": 2422,
+    "b_id": 31,
+    "a_title": "Ukraine đề xuất ngừng bắn với Nga trên Biển Đen",
+    "b_title": "Ukraine 'đề xuất ngừng tập kích mục tiêu dân sự' ở biển Đen",
+    "cosine": 0.374,
+    "label": true
+  },
+  {
+    "a_id": 2420,
+    "b_id": 2327,
+    "a_title": "Thu gọn đầu mối: Tích hợp 4 chương trình mục tiêu quốc gia thành 1 chương trình",
+    "b_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "cosine": 0.3701,
+    "label": true
+  },
+  {
+    "a_id": 2363,
+    "b_id": 2369,
+    "a_title": "Triển lãm ảnh “Giao thoa văn hóa Nam Trung Bộ - Tây Nguyên”",
+    "b_title": "Triển lãm ảnh “Giao thoa văn hóa Nam Trung Bộ-Tây Nguyên”",
+    "cosine": 0.37,
+    "label": true
+  },
+  {
+    "a_id": 281,
+    "b_id": 154,
+    "a_title": "Đắk Lắk: Đã tìm thấy thi thể nhân viên thư viện mất tích bí ẩn",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.3617,
+    "label": true
+  },
+  {
+    "a_id": 18,
+    "b_id": 142,
+    "a_title": "Doanh nghiệp sử dụng gần 7,7 tấn chân gà quá hạn",
+    "b_title": "Dùng nguyên liệu quá hạn chế biến thực phẩm, doanh nghiệp Đồng Nai bị phạt gần 400 triệu đồng",
+    "cosine": 0.3541,
+    "label": true
+  },
+  {
+    "a_id": 2494,
+    "b_id": 2522,
+    "a_title": "Nigel Farage defeats Count Binface to reclaim UK parliamentary seat",
+    "b_title": "Nigel Farage regains UK parliamentary seat, fights off Count Binface challenge",
+    "cosine": 0.347,
+    "label": true
+  },
+  {
+    "a_id": 2420,
+    "b_id": 158,
+    "a_title": "Thu gọn đầu mối: Tích hợp 4 chương trình mục tiêu quốc gia thành 1 chương trình",
+    "b_title": "Thống nhất trình Quốc hội tích hợp 4 chương trình mục tiêu quốc gia thành 1 với hơn 800.000 tỉ đồng",
+    "cosine": 0.3431,
+    "label": true
+  },
+  {
+    "a_id": 30,
+    "b_id": 180,
+    "a_title": "Giáo viên phi tang thi thể nữ đồng nghiệp",
+    "b_title": "Vụ nữ nhân viên trường học bị sát hại: Nghi phạm là thầy giáo thể dục",
+    "cosine": 0.3272,
+    "label": true
+  },
+  {
+    "a_id": 2328,
+    "b_id": 27,
+    "a_title": "14h30 chiều nay, thí sinh Tuyên Quang thi lại môn Toán",
+    "b_title": "Đề Văn thi lại ở chuyên Tuyên Quang 'mềm mại, trực diện'",
+    "cosine": 0.3133,
+    "label": true
+  },
+  {
+    "a_id": 180,
+    "b_id": 154,
+    "a_title": "Vụ nữ nhân viên trường học bị sát hại: Nghi phạm là thầy giáo thể dục",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.3113,
+    "label": true
+  },
+  {
+    "a_id": 53,
+    "b_id": 2342,
+    "a_title": "'Chỉ ba loại tín chỉ carbon được mua, bán trên sàn giao dịch'",
+    "b_title": "Sàn giao dịch carbon Việt Nam hoạt động thế nào?",
+    "cosine": 0.3108,
+    "label": true
+  },
+  {
+    "a_id": 2328,
+    "b_id": 335,
+    "a_title": "14h30 chiều nay, thí sinh Tuyên Quang thi lại môn Toán",
+    "b_title": "Nguyễn Hà Duy khai cách nhắc bài cho thí sinh tại trường chuyên Tuyên Quang",
+    "cosine": 0.3108,
+    "label": true
+  },
+  {
+    "a_id": 320,
+    "b_id": 180,
+    "a_title": "Vụ nữ nhân viên thư viện tử vong: Nghi phạm là giáo viên thể dục",
+    "b_title": "Vụ nữ nhân viên trường học bị sát hại: Nghi phạm là thầy giáo thể dục",
+    "cosine": 0.3106,
+    "label": true
+  },
+  {
+    "a_id": 335,
+    "b_id": 323,
+    "a_title": "Nguyễn Hà Duy khai cách nhắc bài cho thí sinh tại trường chuyên Tuyên Quang",
+    "b_title": "Chi tiết đáng chú ý từ lời Nguyễn Hà Duy trong vụ 147 điểm 10 Toán ở Tuyên Quang",
+    "cosine": 0.3099,
+    "label": true
+  },
+  {
+    "a_id": 9,
+    "b_id": 287,
+    "a_title": "Đề xuất từ 25 tuổi được hiến tạng cho người không cùng huyết thống",
+    "b_title": "Bộ Y tế đề xuất nâng tuổi hiến tạng cho người ngoài gia đình lên 25",
+    "cosine": 0.3018,
+    "label": true
+  },
+  {
+    "a_id": 2327,
+    "b_id": 181,
+    "a_title": "Đề xuất hợp nhất 4 chương trình mục tiêu quốc gia, cần huy động hơn 808.000 tỷ đồng",
+    "b_title": "Chủ tịch Quốc hội: Chấm dứt cảnh một việc họp 4 lần, thủ tục lòng vòng",
+    "cosine": 0.2726,
+    "label": true
+  },
+  {
+    "a_id": 2316,
+    "b_id": 2352,
+    "a_title": "Hai thành viên đi ngược AFC, công khai ủng hộ chủ tịch FIFA",
+    "b_title": "HLV Tan Cheng Hoe lạc quan, tin dàn dự bị của Malaysia sẽ đánh bại đội tuyển Việt Nam",
+    "cosine": 0.2639,
+    "label": false
+  },
+  {
+    "a_id": 2420,
+    "b_id": 181,
+    "a_title": "Thu gọn đầu mối: Tích hợp 4 chương trình mục tiêu quốc gia thành 1 chương trình",
+    "b_title": "Chủ tịch Quốc hội: Chấm dứt cảnh một việc họp 4 lần, thủ tục lòng vòng",
+    "cosine": 0.2584,
+    "label": true
+  },
+  {
+    "a_id": 2465,
+    "b_id": 2654,
+    "a_title": "'Unprecedented' rains in Japan kill six people",
+    "b_title": "‘Unprecedented’ rain kills four in Japan as thousands stranded at airport",
+    "cosine": 0.2521,
+    "label": true
+  },
+  {
+    "a_id": 131,
+    "b_id": 280,
+    "a_title": "Cận cảnh 'siêu xe robot' vào trận chữa cháy ở Nghệ An",
+    "b_title": "Nghệ An: Thực tập phương án chữa cháy, cứu nạn, cứu hộ cấp tỉnh",
+    "cosine": 0.2323,
+    "label": null
+  },
+  {
+    "a_id": 286,
+    "b_id": 323,
+    "a_title": "[Video] Hơn 320 thí sinh tại Tuyên Quang thi tốt nghiệp THPT lần 2",
+    "b_title": "Chi tiết đáng chú ý từ lời Nguyễn Hà Duy trong vụ 147 điểm 10 Toán ở Tuyên Quang",
+    "cosine": 0.2261,
+    "label": true
+  },
+  {
+    "a_id": 2589,
+    "b_id": 2494,
+    "a_title": "Farage Wins Special U.K. Election That He Initiated, as Expected",
+    "b_title": "Nigel Farage defeats Count Binface to reclaim UK parliamentary seat",
+    "cosine": 0.2227,
+    "label": true
+  },
+  {
+    "a_id": 2610,
+    "b_id": 2494,
+    "a_title": "What to Know About the U.K. Special Election: Farage vs. Binface",
+    "b_title": "Nigel Farage defeats Count Binface to reclaim UK parliamentary seat",
+    "cosine": 0.2087,
+    "label": true
+  },
+  {
+    "a_id": 2522,
+    "b_id": 2681,
+    "a_title": "Nigel Farage regains UK parliamentary seat, fights off Count Binface challenge",
+    "b_title": "Nigel Farage wins Clacton byelection in contest boycotted by every other major party",
+    "cosine": 0.2045,
+    "label": true
+  },
+  {
+    "a_id": 271,
+    "b_id": 2357,
+    "a_title": "[Video] TP Hồ Chí Minh: Kịp thời bảo vệ hơn 600m² nhà xưởng trong vụ cháy",
+    "b_title": "Hiện trường xưởng nội thất ở TPHCM sau vụ cháy",
+    "cosine": 0.1975,
+    "label": true
+  },
+  {
+    "a_id": 2610,
+    "b_id": 2522,
+    "a_title": "What to Know About the U.K. Special Election: Farage vs. Binface",
+    "b_title": "Nigel Farage regains UK parliamentary seat, fights off Count Binface challenge",
+    "cosine": 0.1916,
+    "label": true
+  },
+  {
+    "a_id": 274,
+    "b_id": 17,
+    "a_title": "Lấy mẫu sinh phẩm xác định danh tính 97 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ xã Krông Bông",
+    "b_title": "Hải Phòng sắp khai quật hố chôn tập thể liệt sĩ thời chống Pháp",
+    "cosine": 0.1871,
+    "label": false
+  },
+  {
+    "a_id": 2348,
+    "b_id": 293,
+    "a_title": "Hải Phòng gấp rút GPMB làm đường sắt tốc độ cao Hà Nội - Quảng Ninh",
+    "b_title": "Quảng Trị quyết liệt xử lý dứt điểm lối đi tự mở qua đường sắt",
+    "cosine": 0.1797,
+    "label": false
+  },
+  {
+    "a_id": 2326,
+    "b_id": 281,
+    "a_title": "Cụ ông 92 tuổi vào rừng cắt cỏ rồi mất tích: Huy động 50 người tìm kiếm",
+    "b_title": "Đắk Lắk: Đã tìm thấy thi thể nhân viên thư viện mất tích bí ẩn",
+    "cosine": 0.1736,
+    "label": false
+  },
+  {
+    "a_id": 2312,
+    "b_id": 154,
+    "a_title": "NÓNG 14/8: Xác định nghi phạm vụ nữ nhân viên trường học tử vong tại rẫy càphê",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.1706,
+    "label": true
+  },
+  {
+    "a_id": 281,
+    "b_id": 180,
+    "a_title": "Đắk Lắk: Đã tìm thấy thi thể nhân viên thư viện mất tích bí ẩn",
+    "b_title": "Vụ nữ nhân viên trường học bị sát hại: Nghi phạm là thầy giáo thể dục",
+    "cosine": 0.1639,
+    "label": true
+  },
+  {
+    "a_id": 2326,
+    "b_id": 154,
+    "a_title": "Cụ ông 92 tuổi vào rừng cắt cỏ rồi mất tích: Huy động 50 người tìm kiếm",
+    "b_title": "Đã xác định nghi phạm sát hại nữ nhân viên thư viện trường học",
+    "cosine": 0.1604,
+    "label": false
+  },
+  {
+    "a_id": 135,
+    "b_id": 182,
+    "a_title": "Giá vàng và giá bạc đồng loạt đi xuống do nhà đầu tư chốt lời",
+    "b_title": "Giá vàng miếng SJC giảm 1 triệu đồng/lượng, vàng thế giới cũng lao dốc",
+    "cosine": 0.1578,
+    "label": true
+  },
+  {
+    "a_id": 135,
+    "b_id": 2360,
+    "a_title": "Giá vàng và giá bạc đồng loạt đi xuống do nhà đầu tư chốt lời",
+    "b_title": "Ai đang dẫn dắt làn sóng mua vàng mới?",
+    "cosine": 0.1553,
+    "label": false
+  },
+  {
+    "a_id": 2387,
+    "b_id": 2360,
+    "a_title": "Giá vàng miếng, vàng nhẫn trơn chiều 14/8 tại SJC, PNJ, DOJI, Bảo Tín Minh Châu và Bảo Tín Mạnh Hải",
+    "b_title": "Ai đang dẫn dắt làn sóng mua vàng mới?",
+    "cosine": 0.1537,
+    "label": false
+  },
+  {
+    "a_id": 2362,
+    "b_id": 2363,
+    "a_title": "Giá trị cốt lõi làm nên di sản của nhãn lồng Hưng Yên",
+    "b_title": "Triển lãm ảnh “Giao thoa văn hóa Nam Trung Bộ - Tây Nguyên”",
+    "cosine": 0.1516,
+    "label": false
+  },
+  {
+    "a_id": 274,
+    "b_id": 171,
+    "a_title": "Lấy mẫu sinh phẩm xác định danh tính 97 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ xã Krông Bông",
+    "b_title": "Khẩn trương xác định vị trí hơn 300 liệt sĩ hy sinh trong rừng ở An Giang",
+    "cosine": 0.1496,
+    "label": false
+  },
+  {
+    "a_id": 133,
+    "b_id": 2425,
+    "a_title": "Tài xế có nồng độ cồn vẫn lái xe khách từ Lao Bảo về Đông Hà",
+    "b_title": "Các quy định mới đã chính thức có hiệu lực, tất cả lái xe cần biết",
+    "cosine": 0.1471,
+    "label": false
+  },
+  {
+    "a_id": 2319,
+    "b_id": 2422,
+    "a_title": "Ukraine phá mạng lưới tình báo của Nga nhắm vào tiêm kích F-16 và Mirage 2000",
+    "b_title": "Ukraine đề xuất ngừng bắn với Nga trên Biển Đen",
+    "cosine": 0.1452,
+    "label": false
+  },
+  {
+    "a_id": 138,
+    "b_id": 167,
+    "a_title": "Sở GD-ĐT TP.HCM cảnh báo việc phụ huynh cho con học theo hình thức homeschooling",
+    "b_title": "Giám đốc Sở GD&ĐT An Giang nói về việc chọn hiệu trưởng sau sáp nhập trường",
+    "cosine": 0.1445,
+    "label": false
+  },
+  {
+    "a_id": 27,
+    "b_id": 335,
+    "a_title": "Đề Văn thi lại ở chuyên Tuyên Quang 'mềm mại, trực diện'",
+    "b_title": "Nguyễn Hà Duy khai cách nhắc bài cho thí sinh tại trường chuyên Tuyên Quang",
+    "cosine": 0.1428,
+    "label": true
+  },
+  {
+    "a_id": 2340,
+    "b_id": 150,
+    "a_title": "Bắt tài xế gây tai nạn giao thông rồi bỏ trốn tại Đồng Nai",
+    "b_title": "Công an đề nghị cung cấp thông tin vụ tài xế xe công nghệ bị đánh ở Đà Nẵng",
+    "cosine": 0.1401,
+    "label": false
+  },
+  {
+    "a_id": 285,
+    "b_id": 2358,
+    "a_title": "Hơn 20 chuyến bay đi/đến Tân Sơn Nhất bị ảnh hưởng do người dân thả diều gắn đèn",
+    "b_title": "Chánh Văn phòng ACV làm Giám đốc Cảng Hàng không Liên Khương",
+    "cosine": 0.1342,
+    "label": false
+  },
+  {
+    "a_id": 2363,
+    "b_id": 2366,
+    "a_title": "Triển lãm ảnh “Giao thoa văn hóa Nam Trung Bộ - Tây Nguyên”",
+    "b_title": "Các tỉnh thành kết nối du lịch nông nghiệp liên vùng từ giá trị bản địa",
+    "cosine": 0.1313,
+    "label": false
+  },
+  {
+    "a_id": 2324,
+    "b_id": 2335,
+    "a_title": "Việt Nam trong nhóm 8 quốc gia dẫn đầu Olympic Tin học quốc tế",
+    "b_title": "Một phường ở Lâm Đồng có 77 học sinh đạt thành tích quốc tế, quốc gia",
+    "cosine": 0.1289,
+    "label": false
+  }
+]

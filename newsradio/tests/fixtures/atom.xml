@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>World News</title>
+  <entry>
+    <title>Central bank holds rates</title>
+    <link rel="alternate" href="https://example.org/world/rates"/>
+    <summary>The decision was widely expected.</summary>
+    <published>2026-08-14T02:30:00Z</published>
+  </entry>
+</feed>

@@ -1,0 +1,230 @@
+{
+  "fetch": {
+    "timeout_sec": 25,
+    "user_agent": "newsradio/1.0 (personal news radio; contact: local)",
+    "max_retries": 2
+  },
+  "cluster": {
+    "_threshold_note": "0.30 do bang eval_cluster.py 2026-08-14 tren goldset 79 cap: F1 0.855, precision 0.94, recall 0.78. Nguong cu 0.45 chi dat recall 0.35.",
+    "threshold": 0.3,
+    "open_window_hours": 24,
+    "process_window_hours": 72,
+    "centroid_max_articles": 10,
+    "index_tokens_per_story": 12,
+    "idf_window_days": 30
+  },
+  "score": {
+    "recency_half_life_hours": 6,
+    "section_weights": {
+      "showbiz": 0.5,
+      "the-thao": 0.7,
+      "thoi-su": 1.2,
+      "kinh-te": 1.1,
+      "thoi-tiet": 1.1
+    },
+    "_formula_note": "domain_exponent 0.7 thay cho log(1+n): log lam phang tin hieu chinh den muc hang nguon va he so chuyen muc lan at. Duong cong do nen co dinh o 30 phut; duoi 3 phut khong thuong (dau hieu thong cao bao chi).",
+    "domain_exponent": 0.7,
+    "compression_peak_hours": 0.5,
+    "compression_width": 2.5,
+    "compression_min_gap_hours": 0.05,
+    "rank_exponent": 0.5
+  },
+  "bulletin": {
+    "_note": "Cau truc rundown theo DESIGN.md §7.1. So cau doc cho moi tin giam dan theo hang.",
+    "target_words": 2175,
+    "lead_story_count": 3,
+    "headline_count": 5,
+    "headline_max_per_section": 2,
+    "brief_count": 6,
+    "aired_cooldown_hours": 3,
+    "developing_growth_ratio": 0.5,
+    "stale_stamp_hours": 2,
+    "blocks": [
+      {
+        "key": "domestic",
+        "label": "Tin trong nước",
+        "voice": "nu",
+        "sections": [
+          "thoi-su",
+          "phap-luat"
+        ],
+        "count": 7
+      },
+      {
+        "key": "econ",
+        "label": "Tin kinh tế",
+        "voice": "nu",
+        "sections": [
+          "kinh-te"
+        ],
+        "count": 4
+      },
+      {
+        "key": "world",
+        "label": "Tin thế giới",
+        "voice": "nam",
+        "sections": [
+          "the-gioi"
+        ],
+        "count": 4
+      },
+      {
+        "key": "life",
+        "label": "Sức khoẻ và đời sống",
+        "voice": "nu",
+        "sections": [
+          "doi-song"
+        ],
+        "count": 3
+      },
+      {
+        "key": "sport",
+        "label": "Thể thao",
+        "voice": "nam",
+        "sections": [
+          "the-thao"
+        ],
+        "count": 2
+      },
+      {
+        "key": "weather",
+        "label": "Dự báo thời tiết",
+        "voice": "nu",
+        "sections": [
+          "thoi-tiet"
+        ],
+        "count": 1
+      }
+    ],
+    "sentences_lead": 5,
+    "sentences_rest": 3,
+    "dedup_similarity": 0.55,
+    "_depth_note": "Cau noi dung gom tu MOI toa soan trong cum (body_sentences), khong chi bai dai dien: mot bai chi cho ~1,2 cau dung duoc, mot cum cho 4-22 cau.",
+    "body_max_age_hours": 18,
+    "max_sentence_chars": 320,
+    "_length_note": "Muc tieu ~15 phut (~2175 tu o 145 tu/phut). lead=6 khong hon lead=5 vi cac tin dau da can cau kha dung trong sapo.",
+    "brief_sentences": 2,
+    "group_similarity": 0.22,
+    "visual_markers": [
+      "video",
+      "chùm ảnh",
+      "loạt ảnh",
+      "cận cảnh",
+      "infographic",
+      "trực tiếp",
+      "ảnh:",
+      "clip"
+    ],
+    "pause_ms": {
+      "headline": 400,
+      "story": 900,
+      "brief": 600,
+      "section": 1200
+    },
+    "_pause_note": "speak.py (chang 4) dich [PAUSE: n] thanh n mili giay im lang chen vao khi ghep file. TTS doc lien mach nen day la ranh gioi duy nhat tai nghe thay giua hai tin.",
+    "use_fulltext": true,
+    "recap_count": 6,
+    "_recap_note": "Khoi 'diem lai tin trong ngay': doc lai tieu de cac tin da phat hom nay ma khong co trong ban tin nay, kem gio da phat. Khong tinh vao aired_count.",
+    "min_domains": 2,
+    "_min_domains_note": "San so toa soan cho MOI tin len song. Do tren cua so 72h: bo san co 881 cum (nhoi day quang cao, PR, muc hen ho, bai giai thich), san 2 con 103 cum va top 12 sach hoan toan. San 3 con 37 cum ~13 phut.",
+    "_blocks_note": "doi-song tach khoi 'tin trong nuoc': bai suc khoe/giai thich tron vao tin thoi su nghe rat lech. the-thao cung co khoi rieng — truoc day khong khoi nao nhan nen tin the thao roi het xuong tin ngan hoac lot vao thoi-su do phan loai sai. Bo mot khoi = xoa mot dong o day."
+  },
+  "llm": {
+    "_note": "TAT mac dinh. provider: off | http | command. http = endpoint kieu OpenAI (Ollama, LM Studio, proxy noi bo) - KHONG bat buoc khoa. command = goi mot agent CLI san co, prompt qua stdin, ket qua qua stdout.",
+    "enabled": false,
+    "provider": "off",
+    "timeout_sec": 300,
+    "daily_call_budget": 150,
+    "downgrade_at_ratio": 0.8,
+    "http": {
+      "_note": "Vi du Ollama: base_url http://localhost:11434/v1, model qwen2.5:7b",
+      "base_url": "http://localhost:11434/v1",
+      "model": "qwen2.5:7b",
+      "temperature": 0.2,
+      "api_key_env": ""
+    },
+    "command": {
+      "_note": "Codex CLI da `codex login` -> khong can API key. stdout CHI co cau tra loi, transcript va 'tokens used' ra stderr. Doi sang Claude Code CLI: argv = [duong_dan_claude.exe, '-p']. LUU Y ToS: chi dung CA NHAN.",
+      "argv": [
+        "codex",
+        "exec",
+        "-",
+        "--skip-git-repo-check",
+        "--color",
+        "never"
+      ]
+    },
+    "tasks": {
+      "translate_world": true,
+      "rewrite_top_domestic": true,
+      "final_edit": true,
+      "significance_rerank": false,
+      "transliterate": true
+    }
+  },
+  "tts": {
+    "_note": "Hai bo doc. edge = edge-tts qua mang, nhanh khi thong nhung CHAP CHON (~2/3 lenh goi treo roi nem NoAudioReceived) va chi co 2 giong Viet. vieneu = VieNeu-TTS chay local, 14 giong co phan mien va phong cach, khong hong vi mang. KHONG dung Web Speech API.",
+    "engine": "vieneu",
+    "voices": {
+      "edge": {
+        "nu": "vi-VN-HoaiMyNeural",
+        "nam": "vi-VN-NamMinhNeural"
+      },
+      "vieneu": {
+        "nu": "Đoan Trang",
+        "nam": "Minh Đức"
+      }
+    },
+    "rate": "+5%",
+    "retries": 4,
+    "attempt_timeout_sec": 8
+  },
+  "extract": {
+    "_note": "Doc than bai thay vi chi sapo RSS. Chi goi cho bai dai dien cua cac tin DUOC CHON vao ban tin (~16 bai). Tai ve -> rut con max_sentences cau trong tam -> CHI cache phan rut gon, bo toan van (giu nguyen tac DESIGN §4). Boc hong thi phia goi dung sapo nhu cu.",
+    "enabled": true,
+    "timeout_sec": 20,
+    "min_paragraph_chars": 60,
+    "min_paragraphs": 2,
+    "max_sentences": 10,
+    "parallel": 4,
+    "boilerplate": [
+      "đọc thêm",
+      "xem thêm",
+      "tin liên quan",
+      "video liên quan",
+      "bài liên quan",
+      "chia sẻ bài viết",
+      "bình luận",
+      "ý kiến của bạn",
+      "vui lòng viết bằng tiếng việt",
+      "bản quyền",
+      "giấy phép hoạt động",
+      "tổng biên tập",
+      "địa chỉ:",
+      "đường dây nóng",
+      "hotline",
+      "email:",
+      "liên hệ quảng cáo",
+      "cơ quan báo",
+      "toà soạn",
+      "tòa soạn",
+      "đăng ký nhận tin",
+      "theo dõi chúng tôi",
+      "tải ứng dụng",
+      "quảng cáo",
+      "tuổi trẻ sao",
+      "1 sao = 1000đ",
+      "mua thêm sao",
+      "đã có lỗi xảy ra",
+      "tài khoản được sử dụng",
+      "đặt mua các ấn phẩm",
+      "chúng tôi xin thông báo",
+      "nguồn hình ảnh",
+      "chụp lại",
+      "getty images",
+      "bấm vào đây",
+      "xem chi tiết"
+    ],
+    "min_title_relevance": 0.15
+  }
+}

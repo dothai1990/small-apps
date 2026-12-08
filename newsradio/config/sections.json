@@ -1,0 +1,346 @@
+{
+  "_note": "Suy chuyên mục từ đường dẫn URL của bài. Khớp theo THỨ TỰ, lấy luật đầu tiên trúng. Nếu không trúng luật nào thì dùng section của feed.",
+  "rules": [
+    [
+      "thoi-tiet",
+      [
+        "/thoi-tiet/",
+        "/du-bao-thoi-tiet/",
+        "/weather/"
+      ]
+    ],
+    [
+      "the-gioi",
+      [
+        "/the-gioi/",
+        "/quoc-te/",
+        "/world/",
+        "/international/",
+        "/news/world"
+      ]
+    ],
+    [
+      "the-thao",
+      [
+        "/the-thao/",
+        "/bong-da/",
+        "/sport/",
+        "/football/"
+      ]
+    ],
+    [
+      "showbiz",
+      [
+        "/giai-tri/",
+        "/showbiz/",
+        "/sao/",
+        "/entertainment/",
+        "/tv-and-radio/",
+        "/film/",
+        "/music/"
+      ]
+    ],
+    [
+      "kinh-te",
+      [
+        "/kinh-doanh/",
+        "/kinh-te/",
+        "/tai-chinh/",
+        "/chung-khoan/",
+        "/bat-dong-san/",
+        "/doanh-nghiep/",
+        "/thi-truong/",
+        "/business/",
+        "/economy/",
+        "/markets/",
+        "/money/"
+      ]
+    ],
+    [
+      "phap-luat",
+      [
+        "/phap-luat/",
+        "/an-ninh-hinh-su/",
+        "/phap-dinh/",
+        "/ban-doc/"
+      ]
+    ],
+    [
+      "doi-song",
+      [
+        "/doi-song/",
+        "/suc-khoe/",
+        "/giao-duc/",
+        "/du-lich/",
+        "/xe/",
+        "/cong-nghe/",
+        "/so-hoa/",
+        "/technology/",
+        "/science/",
+        "/education/",
+        "/health/"
+      ]
+    ],
+    [
+      "thoi-su",
+      [
+        "/thoi-su/",
+        "/chinh-tri/",
+        "/xa-hoi/",
+        "/politics/",
+        "/uk-news/",
+        "/us-news/"
+      ]
+    ]
+  ],
+  "_note2": "Lop 2: doan chuyen muc tu TU KHOA trong tieu de, chi dung khi URL khong cho dau hieu nao. VnExpress/Tuoi Tre/Tien Phong dung URL phang nen lop URL mu voi ba bao lon nhat — do la ly do tin Trump va Iran roi vao khoi 'trong nuoc'.",
+  "keyword_rules": [
+    [
+      "the-thao",
+      [
+        "hlv ",
+        "huấn luyện viên",
+        "đội tuyển",
+        "tuyển việt nam",
+        "bóng đá",
+        "cầu thủ",
+        "thủ môn",
+        "asean cup",
+        "v-league",
+        "ngoại hạng anh",
+        "bán kết",
+        "chung kết lượt",
+        "tiền đạo",
+        "hậu vệ",
+        "trọng tài",
+        "vòng loại world cup",
+        "sea games",
+        "ronaldo",
+        "messi",
+        "arsenal",
+        "liverpool",
+        "man city",
+        "man utd",
+        "manchester",
+        "real madrid",
+        "barcelona",
+        "chelsea",
+        "tottenham",
+        "siêu cúp",
+        "champions league",
+        "world cup",
+        "euro ",
+        "olympic",
+        "giải nghệ",
+        "tiền vệ",
+        "vô địch quốc gia",
+        "vòng bảng",
+        "lượt về",
+        "ghi bàn",
+        "thẻ đỏ",
+        "thẻ vàng",
+        "hòa 1-1",
+        "thắng 2-0",
+        "trận derby"
+      ]
+    ],
+    [
+      "showbiz",
+      [
+        "ca sĩ",
+        "diễn viên",
+        "nghệ sĩ",
+        " mv ",
+        "hoa hậu",
+        "người mẫu",
+        "showbiz",
+        "sao việt",
+        "rapper",
+        "nam thần",
+        "mỹ nhân",
+        "phim điện ảnh"
+      ]
+    ],
+    [
+      "the-gioi",
+      [
+        "tổng thống",
+        "thủ tướng israel",
+        "thủ tướng nhật",
+        "lầu năm góc",
+        "nhà trắng",
+        "liên hợp quốc",
+        "nato",
+        "ukraine",
+        "nga ",
+        " iran",
+        "israel",
+        "hamas",
+        "triều tiên",
+        "hàn quốc",
+        "trung quốc",
+        "washington",
+        "moskva",
+        "moscow",
+        "bắc kinh",
+        "gaza",
+        "eu ",
+        "quốc hội mỹ",
+        "binh sĩ mỹ",
+        "lính mỹ",
+        "trump",
+        "putin",
+        "netanyahu",
+        "zelensky",
+        "kim jong",
+        "tập cận bình",
+        "mỹ - hàn",
+        "mỹ-hàn",
+        "lầu năm góc",
+        "nhật bản",
+        "thái lan",
+        "indonesia",
+        "philippines",
+        "singapore",
+        "campuchia",
+        "lào ",
+        "ấn độ",
+        "pakistan",
+        "afghanistan",
+        "syria",
+        "thổ nhĩ kỳ",
+        "brazil",
+        "argentina",
+        "mexico",
+        "canada",
+        "australia",
+        "anh quốc",
+        "pháp ",
+        "đức ",
+        "ý ",
+        "tây ban nha",
+        "ba lan",
+        "thụy điển",
+        "na uy",
+        "ai cập",
+        "nigeria",
+        "nam phi",
+        "đài loan",
+        "hong kong",
+        "hồng kông",
+        "triều tiên",
+        "myanmar"
+      ]
+    ],
+    [
+      "thoi-tiet",
+      [
+        "thời tiết",
+        "dự báo thời tiết",
+        "mưa lớn",
+        "mưa dông",
+        "nắng nóng",
+        "bão số",
+        "áp thấp nhiệt đới",
+        "không khí lạnh",
+        "lũ quét",
+        "sạt lở đất",
+        "ngập úng",
+        "nhiệt độ cao nhất"
+      ]
+    ],
+    [
+      "kinh-te",
+      [
+        "lãi suất",
+        "tỷ giá",
+        "chứng khoán",
+        "giá vàng",
+        "ngân hàng nhà nước",
+        "bất động sản",
+        "xuất khẩu",
+        "nhập khẩu",
+        "lợi nhuận",
+        "cổ phiếu",
+        "vn-index",
+        "doanh nghiệp",
+        "tín dụng",
+        "trái phiếu"
+      ]
+    ],
+    [
+      "phap-luat",
+      [
+        "khởi tố",
+        "bắt tạm giam",
+        "tuyên án",
+        "xét xử",
+        "truy tố",
+        "lừa đảo",
+        "buôn lậu",
+        "ma túy",
+        "trộm",
+        "cướp",
+        "giết",
+        "sát hại",
+        "tạm giữ",
+        "phạt tù",
+        "vi phạm nồng độ",
+        "công an bắt"
+      ]
+    ],
+    [
+      "doi-song",
+      [
+        "bệnh viện",
+        "bác sĩ",
+        "mắc bệnh",
+        "ung thư",
+        "giang mai",
+        "sốt xuất huyết",
+        "cúm",
+        "vắc xin",
+        "dinh dưỡng",
+        "sức khỏe",
+        "học sinh",
+        "giáo viên",
+        "tuyển sinh",
+        "điểm thi",
+        "du lịch",
+        "món ăn",
+        "nhà hàng",
+        "tình yêu",
+        "hôn nhân",
+        "vợ chồng",
+        "chàng trai",
+        "cô gái",
+        "mẹ chồng"
+      ]
+    ]
+  ],
+  "domestic_markers": [
+    "việt nam",
+    "vietnam",
+    "viet nam",
+    "hà nội",
+    "ha noi",
+    "tp.hcm",
+    "tp hcm",
+    "hồ chí minh",
+    "đà nẵng",
+    "cần thơ",
+    "hải phòng",
+    "huế",
+    "nha trang",
+    "quốc hội",
+    "chính phủ",
+    "bộ trưởng",
+    "thủ tướng phạm",
+    "vn-index",
+    "vnđ",
+    "vietjet",
+    "vinfast",
+    "vingroup"
+  ],
+  "_note3": "Them doi-song va phap-luat: URL phang cua VnExpress khong cho dau hieu gi, nen tin benh tat / giao duc / an ninh doi het vao thoi-su va lot len song voi he so 1.2 nhu tin thoi su that."
+}

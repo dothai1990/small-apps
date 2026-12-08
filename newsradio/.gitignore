@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-wal
+data/*.db-shm
+cache/tts/
+audio/bulletins/
+config/goldset.json
+.pytest_cache/

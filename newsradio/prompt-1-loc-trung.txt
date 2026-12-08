@@ -1,0 +1,59 @@
+Bạn là biên tập viên bản tin phát thanh tiếng Việt.
+
+Dưới đây là danh sách tin ĐÃ LÊN SÓNG và danh sách TIN ĐANG XÉT. Với mỗi tin
+đang xét, xác định nó có nói về CÙNG MỘT SỰ VIỆC với bất kỳ tin nào đã lên sóng
+hay không — dù tiêu đề khác, dù viết theo góc khác.
+
+- TRÙNG: cùng một sự việc, không có tình tiết gì mới.
+- KHÔNG trùng: diễn biến mới của sự việc cũ (thêm số liệu, thêm bước xử lý,
+  thêm nhân vật, kết quả mới), hoặc là sự việc khác hẳn.
+- Không chắc thì coi là KHÔNG trùng. Thà đưa lại một tin còn hơn bỏ mất tin mới.
+
+Trả về ĐÚNG một dòng: các mã tin trùng, cách nhau bởi dấu phẩy.
+Không tin nào trùng thì trả về đúng một chữ KHÔNG.
+Không giải thích, không thêm bất cứ chữ nào khác.
+
+ĐÃ PHÁT HÔM NAY:
+- Đợt 2 Kỳ họp không thường lệ thứ nhất: Quốc hội thảo luận nhiều định hướng chính sách lớn
+- Vũ khí Anh nghi được dùng tập kích lãnh thổ Nga, Moscow cảnh báo đanh thép
+- Tổng Bí thư, Chủ tịch nước Tô Lâm trao Huân chương Hồ Chí Minh cho 5 nguyên ủy viên Bộ Chính trị
+- Tình huống trung vệ Thái Lan phản lưới nhà, gợi nhớ pha bóng trước Việt Nam
+- Trung Quốc rẽ đường lên Bắc cực, né điểm nóng biển Đỏ
+- Sẵn sàng đáp ứng nhu cầu đi lại của người dân dịp lễ 2/9
+- Mỹ rót hơn 20 tỷ USD vào tên lửa 'bất khả chiến bại' Tomahawk
+- Iran ra điều kiện mở lại eo biển Hormuz
+- Hà Nội kích hoạt kịch bản ứng phó cao nhất trước mưa lớn
+- Hiện trạng dự án nhà ở xã hội có giá bán cao nhất
+- Doanh nhân 25 tuổi trở thành tỷ phú USD tự thân trẻ nhất châu Âu
+- Cựu Bộ trưởng Quốc phòng Ukraine bất ngờ kêu gọi tổ chức bầu cử, thách thức Tổng thống Zelensky
+- Châu Âu đối mặt nguy cơ khủng hoảng lương thực
+- Bộ giấy báo trúng tuyển đại học độc đáo với chủ đề "Dòng chảy tinh hoa"
+
+TIN ĐANG XÉT:
+- 2965 | Rút ngắn thời gian hoàn thuế giá trị gia tăng
+- 2938 | Tuyên tử hình kẻ truy đuổi, chém chết anh họ đang bế con nhỏ
+- 2821 | Sinh viên K20 trường Đại học Đại Nam nhập học
+- 1701 | Lô đất hơn 10.000 m2 tại Thủ Thiêm sắp đấu giá với khởi điểm 295 triệu đồng mỗi m2
+- 2717 | Thiếu tướng, Nhạc sĩ Đức Trịnh được bầu là Chủ tịch Hội Nhạc sĩ Việt Nam khóa XI
+- 2766 | Giám đốc 'hô biến' 65 tấn thịt trâu thành bò
+- 2981 | Nghệ An: Hàng nghìn người dân đội mưa hòa mình vào lễ hội Carnival rực rỡ sắc màu
+- 2407 | Thu nhập của CEO ở công ty chứng khoán cao nhất tới 800 triệu mỗi tháng
+- 1315 | Batdongsan.com.vn: 20 năm đồng hành người Việt tìm nhà
+- 928 | HDBank quay số kỳ 4 chương trình 'Tiết kiệm tỷ phú'
+- 1305 | Sổ đỏ tích hợp trên VNeID, giao dịch bất động sản sẽ ra sao?
+- 2008 | VETC, ePass thu thêm phí quản lý tài khoản
+- 2682 | Anh tuyên bố vẫn ủng hộ Ukraine 100% bất chấp cảnh báo từ Nga
+- 2609 | Phóng sinh đúng chánh pháp theo nhà Phật là thế nào?
+- 2072 | Vụ ông Lê Thanh Thản: Lý do nhiều cán bộ, cổ đông không bị xử lý hình sự
+- 1738 | Học sinh ở TP.HCM háo hức tựu trường, làm quen AI ngay từ lớp 1
+- 999 | Kết nối du lịch giữa Quảng Trị với Khánh Hòa và khu vực Nam Trung Bộ
+- 1231 | Vì sao nên cho thêm vài lát gừng khi luộc thịt?
+- 3047 | Sứ mệnh mới của Mourinho tại Real Madrid
+- 1086 | Ronaldo bất ngờ tiết lộ chuyện sắp giải nghệ
+- 1335 | Thanh Hóa: Chủ động ứng phó với mưa lớn
+- 2443 | Bộ Xây dựng yêu cầu khẩn trương làm rõ sự cố chuyến bay VN34 tại Munich
+- 2589 | TP.HCM quá tải vì phải xử lý hàng ngàn hồ sơ cấp giấy chứng nhận xuất xứ từ tỉnh khác
+- 2535 | Lời khai của kẻ cầm đầu đại án ma túy liên quan 4 tiếp viên hàng không
+- 2983 | Nổ bình hơi lúc sửa chữa, nam thanh niên tử vong
+- 2199 | Bắt "giang hồ mạng" thường xuyên livestream xúc phạm cán bộ và cơ quan chức năng
+- 2483 | TIN NHANH: Cách Huấn 'Hoa Hồng' trao tiền từ thiện qua lời kể của trưởng bản và người dân

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kho nhân vật 3D — Đại Chiến Đố Vui</title>
+<style>
+  :root {
+    --bg1: #dfe8ff; --bg2: #f3ecff; --fg: #1d2233; --muted: #5b6480;
+    --card: #ffffff; --card-brd: #d6ddf2; --chip: #eef1fb; --accent: #3a63c0;
+    --shadow: 0 6px 20px rgba(40,60,120,.12);
+  }
+  body[data-theme="dark"] {
+    --bg1: #14131f; --bg2: #201830; --fg: #eef0fa; --muted: #a6acc4;
+    --card: #221f31; --card-brd: #35304a; --chip: #2c2740; --accent: #b86bff;
+    --shadow: 0 6px 22px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Arial, sans-serif;
+    color: var(--fg);
+    background: radial-gradient(1200px 800px at 15% -10%, var(--bg2), transparent 60%),
+                linear-gradient(160deg, var(--bg1), var(--bg2));
+    min-height: 100vh;
+  }
+  /* the single shared 3D canvas: fixed, transparent, only paints the stage rects */
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+
+  header { position: relative; z-index: 8; padding: 20px 18px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: clamp(20px, 3.4vw, 30px); margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.5; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+         background: var(--chip); border: 1px solid var(--card-brd); border-radius: 12px; padding: 6px 8px; }
+  .grp b { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-right: 2px; }
+  button {
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--fg);
+    background: var(--card); border: 1px solid var(--card-brd); border-radius: 9px;
+    padding: 6px 10px; transition: transform .08s ease, background .12s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+  button.on { background: var(--accent); color: #fff; border-color: transparent; }
+
+  main { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 8px 14px 60px; }
+  .section-h { margin: 22px 4px 10px; font-size: 17px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; }
+  .section-h .count { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .r-card {
+    background: var(--card); border: 1px solid var(--card-brd); border-radius: 16px;
+    box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .r-card.active { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .r-stage { height: 210px; position: relative; }
+  .badge {
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    font-size: 10.5px; color: var(--muted); background: var(--chip);
+    border: 1px solid var(--card-brd); border-radius: 999px; padding: 2px 8px;
+  }
+  .r-label { padding: 8px 10px 12px; text-align: center; border-top: 1px solid var(--card-brd); }
+  .r-label .name { font-weight: 700; font-size: 14px; }
+  .r-label .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .fb { font-size: 64px; text-align: center; line-height: 210px; }
+  body.has3d .fb { visibility: hidden; }        /* hide fallback once 3D runs */
+
+  #fallback {
+    display: none; position: relative; z-index: 8; max-width: 700px; margin: 30px auto;
+    background: var(--card); border: 1px solid var(--card-brd); border-radius: 14px;
+    padding: 18px 20px; color: var(--fg);
+  }
+  #fallback.show { display: block; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 20px; }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .r-stage { height: 175px; }
+    .fb { line-height: 175px; font-size: 52px; }
+  }
+</style>
+</head>
+<body data-theme="light">
+  <canvas id="gl"></canvas>
+
+  <header>
+    <h1>🎭 Kho nhân vật 3D — Đại Chiến Đố Vui</h1>
+    <p class="sub">
+      Toàn bộ nhân vật trong <code>characters.json</code>, dựng bằng phong cách 3D bo tròn hiện dùng trong game
+      (<code>web/chars3d.js</code>). Chia theo nhóm; mỗi ô là một nhân vật với kiểu dáng + phụ kiện riêng.
+      Bấm các nút để thử tư thế và cảm xúc cho toàn bộ.
+    </p>
+    <div class="bar">
+      <div class="grp">
+        <b>Giao diện</b>
+        <button id="themeBtn">🌙 Nền tối</button>
+      </div>
+      <div class="grp">
+        <b>Tư thế</b>
+        <button data-base="idle" class="on">Đứng yên</button>
+        <button data-base="thinking">Suy nghĩ</button>
+        <button data-base="near">Sắp thắng</button>
+        <button data-base="victory">Chiến thắng</button>
+        <button data-base="defeat">Thất bại</button>
+      </div>
+      <div class="grp">
+        <b>Cảm xúc (2–3s)</b>
+        <button data-mood="gain">Ghi điểm</button>
+        <button data-mood="gain" data-big="1">Ghi điểm x2</button>
+        <button data-mood="loss">Mất điểm</button>
+        <button data-mood="loss_big">Ngã sấp (x2 hụt)</button>
+        <button data-mood="taunt">Khiêu khích</button>
+      </div>
+      <div class="grp">
+        <b>Nổi bật</b>
+        <button id="activeBtn">Đổi lượt (ngẫu nhiên)</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="fallback">
+    <h2>Không dựng được đồ hoạ 3D</h2>
+    <p>Trình duyệt/thiết bị này không bật được WebGL, nên phong cách 3D không hiển thị.
+       Bên dưới là biểu tượng dự phòng của từng nhân vật (giống cơ chế fallback trong game).</p>
+  </div>
+
+  <main id="main">
+    <p id="loading" class="note">Đang tải kho nhân vật…</p>
+    <p class="note">
+      Nguồn: <code>web/chars3d.js</code> + <code>characters.json</code> (đọc trực tiếp) + three.js đã vendor sẵn.
+      Ngoài màn hình chỉ vẽ những nhân vật đang hiện, cuộn tới đâu vẽ tới đó để nhẹ máy.
+    </p>
+  </main>
+
+  <script type="module">
+    const HERO_ARCH = new Set(["caped_hero", "knight", "mascot", "scholar"]);
+    // pools -> whether the members are heroes (villains get evil-laugh gain / rage-stomp loss)
+    const POOLS = [
+      { key: "kid",           title: "🦸 Trẻ em (anh hùng)",        hero: true  },
+      { key: "adult_villain", title: "🦹 Người lớn (phản diện)",    hero: false },
+      { key: "adult_hero",    title: "🛡️ Người lớn (anh hùng)",     hero: true  },
+    ];
+
+    let ALL = [];          // flat list of {pid, name, emoji, grp, hero, archetype, palette, parts}
+    let baseMood = "idle";
+    let activePid = -1;
+
+    function partsTxt(parts) {
+      return parts && Object.keys(parts).length
+        ? Object.entries(parts).map(([k, v]) => v).join(" · ") : "—";
+    }
+
+    function build(data) {
+      const main = document.getElementById("main");
+      let pid = 0;
+      for (const pool of POOLS) {
+        const list = data[pool.key] || [];
+        if (!list.length) continue;
+        const h = document.createElement("div");
+        h.className = "section-h";
+        h.innerHTML = pool.title + ' <span class="count">' + list.length + " nhân vật</span>";
+        main.insertBefore(h, document.querySelector(".note"));
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        main.insertBefore(grid, document.querySelector(".note"));
+        for (const c of list) {
+          const rec = { pid: pid++, name: c.name, emoji: c.emoji, grp: pool.title.replace(/^\S+\s/, ""),
+                        hero: pool.hero, archetype: c.archetype, palette: c.palette, parts: c.parts || {} };
+          ALL.push(rec);
+          const card = document.createElement("div");
+          card.className = "r-card";
+          card.dataset.pid = rec.pid;
+          card.innerHTML =
+            '<div class="r-stage char3d" data-pid="' + rec.pid + '">' +
+              '<span class="badge">' + rec.archetype + '</span>' +
+              '<span class="fb">' + (rec.emoji || "❓") + '</span>' +
+            '</div>' +
+            '<div class="r-label">' +
+              '<div class="name">' + rec.name + '</div>' +
+              '<div class="meta">' + rec.archetype + '<br>phụ kiện: ' + partsTxt(rec.parts) + '</div>' +
+            '</div>';
+          grid.appendChild(card);
+        }
+      }
+      document.getElementById("loading").remove();
+    }
+
+    function specs() {
+      return ALL.map((c) => ({
+        pid: c.pid, hero: c.hero, archetype: c.archetype, palette: c.palette,
+        parts: c.parts || {}, active: c.pid === activePid, mood: baseMood,
+      }));
+    }
+    function refresh() {
+      if (window.HQ3D) window.HQ3D.sync(specs());
+      document.querySelectorAll(".r-card").forEach((el) => {
+        el.classList.toggle("active", +el.dataset.pid === activePid);
+      });
+    }
+
+    // ---- controls ----
+    document.querySelectorAll("button[data-base]").forEach((b) => {
+      b.addEventListener("click", () => {
+        baseMood = b.dataset.base;
+        document.querySelectorAll("button[data-base]").forEach((x) => x.classList.toggle("on", x === b));
+        refresh();
+      });
+    });
+    document.querySelectorAll("button[data-mood]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const opts = b.dataset.big ? { big: true } : {};
+        if (window.HQ3D) ALL.forEach((c) => window.HQ3D.mood(c.pid, b.dataset.mood, opts));
+      });
+    });
+    document.getElementById("activeBtn").addEventListener("click", () => {
+      activePid = ALL.length ? ALL[Math.floor(Math.random() * ALL.length)].pid : -1;
+      refresh();
+    });
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const dark = document.body.dataset.theme !== "dark";
+      document.body.dataset.theme = dark ? "dark" : "light";
+      themeBtn.textContent = dark ? "☀️ Nền sáng" : "🌙 Nền tối";
+    });
+
+    // ---- load roster, then boot the 3D module ----
+    window.onHQ3DReady = refresh;
+    fetch("../characters.json").then((r) => r.json()).then((data) => {
+      build(data);
+      return import("./chars3d.js");
+    }).then(() => {
+      setTimeout(() => {
+        if (!(window.HQ3D && window.HQ3D.ok)) document.getElementById("fallback").classList.add("show");
+        else refresh();
+      }, 1500);
+      if (window.HQ3D && window.HQ3D.ok) refresh();
+    }).catch((e) => {
+      console.error("roster page failed:", e);
+      const l = document.getElementById("loading"); if (l) l.textContent = "Lỗi tải kho nhân vật: " + e;
+      document.getElementById("fallback").classList.add("show");
+    });
+  </script>
+</body>
+</html>

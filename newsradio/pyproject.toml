@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "newsradio"
+version = "1.0.0"
+description = "Soạn bản tin thời sự tiếng Việt sẵn sàng cho TTS — thuần thư viện chuẩn Python"
+requires-python = ">=3.10"
+# Không có dependencies. Đó là chủ ý: toàn bộ pipeline chạy bằng stdlib nên
+# nhúng vào dự án khác không kéo theo gì, không xung đột phiên bản.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+newsradio-fetch = "newsradio.fetch:main"
+newsradio-write = "newsradio.write:main"
+newsradio-ui = "newsradio.ui:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+newsradio = ["schema.sql", "ui_page.html", "defaults/*"]

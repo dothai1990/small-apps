@@ -1,0 +1,61 @@
+Tôi không đọc được tiếng nước ngoài. Hãy chuyển toàn bộ văn bản thành phiên bản TTS-ready bằng chữ Việt, để chỉ cần đọc đúng nguyên văn là được. Phiên âm toàn bộ tên riêng, tiếng nước ngoài, thương hiệu, website; chuyển toàn bộ số, ngày tháng, giờ, tỷ số, đơn vị, viết tắt và các ký hiệu như 17/8, 7h20, 2-0, 500m², %... thành cách đọc đầy đủ bằng chữ Việt. Không dùng dấu gạch ngang để nối âm tiết. Không để lại bất kỳ dạng viết tắt, ký hiệu hoặc cách viết nào cần suy đoán khi đọc. Giữ nguyên nội dung và ý nghĩa. Đầu ra chỉ chứa văn bản cần đọc, không giải thích, không chú thích, không Markdown và không URL.
+
+Hai trường hợp riêng:
+- Tên viết tắt của người Việt (N.M.Ph., B.T.H.N.) đọc LIỀN các chữ cái, TUYỆT ĐỐI không đọc dấu chấm: "N.M.Ph." thành "en mờ phờ". Những lần nhắc lại sau trong cùng tin thì gọi ngắn tự nhiên như "người này", "nạn nhân", "ông ấy" thay vì lặp lại cụm chữ cái.
+- Biển số xe, mã hồ sơ, số hiệu văn bản, mã căn hộ, mã lô đất: BỎ HẲN khỏi câu, viết lại câu cho trọn nghĩa mà không cần chúng. Người nghe radio không ghi lại được dãy ký tự, đọc ra chỉ làm câu dài và khó theo.
+
+Cách trả về (bắt buộc, để tôi ghép lại đúng chỗ):
+- Mỗi dòng vào có số thứ tự dạng "12| ". Trả về ĐÚNG số dòng đó, giữ nguyên số thứ tự.
+- Không gộp, không tách, không đảo thứ tự dòng.
+
+CÁC DÒNG CẦN XỬ LÝ:
+
+1| Xe điện lạ xuất hiện không che ở Việt Nam, dễ là Vin Phát vi ép năm mới?
+2| Bắt hai đối tượng trộm dây điện trên cao tốc ở Đồng Nai.
+3| Tin trong nước.
+4| Sang một tin khác. Một xe mang lô gô Vin Phát, nghi là vi ép năm mới, xuất hiện không che chắn tại Việt Nam.
+5| Mẫu xe có phần đầu thể thao hơn, mâm thép và vô lăng tương tự Vin Phát vi ép tám mới.
+6| Tiếp tục bản tin. Đại học Mô nát và Trường đại học Mở Thành phố Hồ Chí Minh hợp tác triển khai Thạc sĩ ti e ét ô eo. Tin lúc hai giờ ba mươi sáu phút chiều hôm qua.
+7| Mô nát là đại học gi ô tám duy nhất của Ô xtrây lia triển khai chương trình này tại Việt Nam.
+8| Một tin khác. Bắc Ninh sẽ có mười hai phường mới từ ngày hai mươi tháng chín, nâng tổng số đơn vị cấp xã lên chín mươi chín. Tin lúc chín giờ ba mươi chín phút tối hôm qua.
+9| Tin tiếp theo. Cựu Đại biểu Quốc hội Nguyễn Sỹ Cương được miễn truy cứu trách nhiệm hình sự sau tai nạn giao thông. Tin lúc tám giờ bốn mươi mốt phút tối hôm qua.
+10| Sang một tin khác. Tiền gửi khách hàng cá nhân tại các tổ chức tín dụng đã vượt mười một triệu tỷ đồng cuối tháng sáu. Tin lúc năm giờ ba mươi phút sáng hôm nay.
+11| Tiếp tục bản tin. Nguyễn Đỗ Trúc Phương bị cáo buộc cùng Vũ Hải Anh tổ chức sử dụng trái phép chất ma túy. Tin lúc sáu giờ sáng hôm nay.
+12| Tin kinh tế.
+13| Sổ đỏ đã được hiển thị trên vi en i ai đi, giúp người dân tiếp cận thông tin tài sản thuận tiện hơn. Tin lúc bảy giờ năm mươi chín phút sáng hôm qua.
+14| Sang một tin khác. Khải Hoàn Im pe ri ồ bố trí tiện ích tại tầng trệt và khu Xkai Ri dọt rộng hơn năm trăm mét vuông ở tầng hai mươi mốt. Tin lúc tám giờ sáng hôm qua.
+15| Tiếp tục bản tin. Các ngân hàng cảnh báo thủ đoạn giả danh nhân viên để chiếm quyền thiết bị, tài khoản và thẻ. Tin lúc bảy giờ hai mươi ba phút sáng hôm qua.
+16| Tin thế giới.
+17| I ran tuyên bố sẵn sàng leo thang tại eo biển Hoóc mút nếu nỗ lực ngoại giao với Mỹ thất bại. Tin lúc sáu giờ mười lăm phút sáng hôm nay.
+18| Vẫn quanh sự việc này, Tổng thống Đô nan Trăm dọa ném bom Ô man nếu nước này cản trở thỏa thuận Mỹ và I ran. Tin lúc tám giờ bốn mươi bảy phút tối hôm qua.
+19| Tiếp tục bản tin. U cờ rai na bị cho là đã dùng u a vê do các nhà sản xuất Anh cung cấp để tấn công lãnh thổ Nga. Tin lúc sáu giờ ba mươi sáu phút sáng hôm nay.
+20| Đại sứ quán Nga cáo buộc Anh trở thành bên tham gia các cuộc tấn công cùng Ki ép.
+21| Một tin khác. Đàn cá heo hơn mười con xuất hiện gần cảng Bến Đình, đặc khu Lý Sơn, tỉnh Quảng Ngãi. Tin lúc hai giờ hai mươi bốn phút chiều hôm qua.
+22| Người dân cho biết trước đây thường chỉ bắt gặp những nhóm cá heo nhỏ từ bốn đến năm con.
+23| Quảng Trị chính thức khai thác đường bay thẳng Cam Ranh và Đồng Hới từ ngày mười sáu tháng tám. Tin lúc năm giờ bảy phút chiều ngày mười sáu tháng tám.
+24| Sang một tin khác. Thêm vài lát gừng khi luộc giúp nước thơm hơn và làm dịu mùi đặc trưng của thịt. Tin lúc sáu giờ năm mươi phút sáng hôm qua.
+25| Tiếp tục bản tin. Hơn hai trăm bị cáo, trong đó có ca sĩ Chi Dân, người mẫu An Tây hầu tòa, theo Dân Trí, tin lúc mười giờ sáng hôm qua.
+26| Sáng ngày mười bảy tháng tám, Tòa án nhân dân Thành phố Hồ Chí Minh mở phiên xét xử hai trăm hai mươi bảy bị cáo trong chuyên án, gồm hai mươi vụ án ma túy, trong đó có các bị cáo được chú ý như ca sĩ Chi Dân và người mẫu An Tây.
+27| Vụ án có hai trăm hai mươi bảy bị cáo, trong đó có ca sĩ Chi Dân, người mẫu An Tây, bắt nguồn từ đường dây vận chuyển ma túy qua đường hàng không, được phát hiện từ vụ bốn nữ tiếp viên hàng không.
+28| Theo Việt Nam Nét Thời sự, cùng bị cáo buộc chuẩn bị, cung cấp ma túy và bố trí địa điểm để cùng nhóm bạn sử dụng, ca sĩ Chi Dân, người mẫu An Tây và cô tiên từ thiện Nguyễn Đỗ Trúc Phương phải hầu tòa để trả giá cho lỗi lầm của mình.
+29| Thể thao.
+30| Xin ga po phải thắng Thái Lan ít nhất hai bàn ở bán kết lượt về A xê an Cúp năm hai nghìn không trăm hai mươi sáu. Tin lúc sáu giờ hai mươi phút sáng hôm nay.
+31| Đội bóng này đã thua Thái Lan mười một trận liên tiếp kể từ năm hai nghìn không trăm mười hai.
+32| Sang một tin khác. Trọng tài Xla vơ cô Vin xích đề nghị Li ô nen Mét xi kiềm chế Lê an đrô Pa rê đét trong chung kết Guốc Cúp năm hai nghìn không trăm hai mươi sáu. Tin lúc mười hai giờ mười bảy phút trưa hôm qua.
+33| Pa rê đét chơi hết trận sau cuộc trao đổi, còn En dô Phec nan đét nhận hai thẻ vàng và bị truất quyền thi đấu.
+34| Thủ tướng yêu cầu các địa phương Bắc Bộ và Bắc Trung Bộ chủ động ứng phó mưa lớn. Tin lúc tám giờ bốn mươi bảy phút tối hôm qua.
+35| Đập kính ô tô, cuỗm hơn bảy trăm triệu đồng rồi trốn qua nhiều tỉnh thành, theo Tuổi Trẻ, tin lúc sáu giờ mười tám phút sáng hôm nay.
+36| Sau khi đập kính ô tô, lấy túi xách chứa gần bảy trăm triệu đồng cùng nhiều giấy tờ quan trọng, Bùi Huy Tú liên tục thay đổi nơi ở, số điện thoại để lẩn trốn nhưng vẫn bị công an bắt giữ.
+37| Theo Tiền Phong, lợi dụng buổi trưa vắng người, Bùi Huy Tú dùng búa phá kính ô tô và trộm cắp tài sản bên ghế phụ, lấy một túi xách nhãn hiệu eo vê bên trong có số tiền gần bảy trăm triệu đồng cùng nhiều giấy tờ tùy thân quan trọng khác.
+38| Hai mươi hai sinh viên tình nguyện hỗ trợ xã Vĩnh Quang, tỉnh Gia Lai trong mùa hè năm hai nghìn không trăm hai mươi sáu. Tin lúc mười giờ hai mươi ba phút sáng hôm qua.
+39| Nữ học viên ở Nghệ An bị phạt mười ba phẩy năm triệu đồng vì đăng thông tin sai về sát hạch lái xe. Tin lúc sáu giờ hai mươi phút sáng hôm nay.
+40| Đồng Nai tạm giữ Đặng Quốc Tín và Trương Ngọc Minh vì trộm dây điện trên cao tốc. Tin lúc bảy giờ năm phút sáng hôm nay.
+41| Hai người bán lõi đồng lấy sáu triệu đồng sau khi cắt dây tại cầu.
+42| Tin tức sáng ngày mười tám tháng tám, Ủy ban Thường vụ Quốc hội cho ý kiến dự án Bộ luật Hình sự sửa đổi, theo Tuổi Trẻ, tin lúc năm giờ sáng hôm nay.
+43| Tiền Phong đưa tin. Theo Đại tướng Lương Tam Quang, khoản hai điều mười ba dự thảo nghị quyết đã quy định người đứng đầu Chính phủ, các bộ, ngành, cơ quan Trung ương, cấp tỉnh sẽ có trách nhiệm đánh giá về hiệu quả kinh tế, xã hội.
+44| Xe buýt va chạm với xe máy, một người tử vong, đường Nguyễn Trãi tắc dài sáng đầu tuần, theo Tuổi Trẻ, tin lúc mười một giờ chín phút trưa hôm qua.
+45| Xe máy do một phụ nữ chở một người khác đi trên đường Nguyễn Trãi, Hà Nội, xảy ra va chạm với xe buýt khiến người ngồi sau xe máy tử vong.
+46| Theo Dân Trí, lực lượng chức năng đang làm rõ nguyên nhân vụ tai nạn giữa ô tô buýt và xe máy.
+47| Xét xử cựu Thứ trưởng Nguyễn Bá Hoan nhiều lần nhận chung chi từ cấp dưới trị giá mười sáu phẩy ba tỷ đồng.
+48| Tuyển Việt Nam nắm lợi thế, nhưng đừng quên bài học năm hai nghìn không trăm mười bốn.
+49| Bản tin tiếp theo lúc chín giờ ba mươi chín phút. Xin cảm ơn quý vị đã lắng nghe.

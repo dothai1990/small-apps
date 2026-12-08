@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NewsRadio</title>
+<style>
+  :root {
+    --bg:#faf9f7; --fg:#1d1b18; --muted:#6b6560; --line:#e2ddd6;
+    --card:#fff; --accent:#8a4b2a; --warn:#9a6b00; --ok:#2f6b3f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17161a; --fg:#eceaе6; --fg:#ecebe8; --muted:#9a948c;
+            --line:#312e33; --card:#201e24; --accent:#d99a6c; --warn:#d9b45c;
+            --ok:#7fc08f; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+  header { position:sticky; top:0; z-index:5; background:var(--bg);
+           border-bottom:1px solid var(--line); padding:14px 20px }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+  h1 { font-size:17px; margin:0 14px 0 0; letter-spacing:.02em }
+  button { font:inherit; padding:7px 14px; border-radius:7px; cursor:pointer;
+           border:1px solid var(--line); background:var(--card); color:var(--fg) }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff }
+  button:disabled { opacity:.45; cursor:default }
+  main { max-width:1280px; margin:0 auto; padding:20px }
+  .meta { color:var(--muted); font-size:13px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+          padding:16px 18px; margin-bottom:14px }
+  .seg { padding:3px 0 3px 12px; border-left:3px solid transparent }
+  .seg.on { border-left-color:var(--accent); background:rgba(138,75,42,.09) }
+  .who { color:var(--muted); font-size:12px; margin-right:6px }
+  .music,.pause { color:var(--muted); font-size:12.5px; font-style:italic;
+                  padding:6px 0 6px 12px }
+  .src { font-size:11.5px }
+  .src a { color:var(--muted) }
+  pre { white-space:pre-wrap; word-break:break-word; font:13px/1.6 ui-monospace,monospace }
+  .pill { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--line) }
+  .pill.ok { color:var(--ok); border-color:var(--ok) }
+  .pill.off { color:var(--muted) }
+  .pill.err { color:var(--warn); border-color:var(--warn) }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px }
+  /* Hai bản cạnh nhau. Xuống một cột khi màn hình hẹp, nếu không cột nào cũng
+     chật và phải cuộn ngang để đọc. */
+  /* MỘT mạch cuộn của trình duyệt, không cuộn riêng từng khung: đọc đối chiếu
+     mà phải cuộn hai bên rời nhau thì lệch dòng ngay.
+     Xếp xen kẽ trái–phải trong CÙNG một lưới nên mỗi hàng cao bằng ô cao nhất,
+     hai bản luôn thẳng dòng với nhau dù độ dài chữ khác nhau. */
+  .doi-chieu { display:grid; grid-template-columns:1fr 1fr; column-gap:18px;
+               align-items:start }
+  @media (max-width:900px) { .doi-chieu { grid-template-columns:1fr } }
+  .doi-chieu > * { min-width:0 }
+  .nhan { position:sticky; top:0; z-index:2; background:var(--card);
+          font-weight:600; font-size:13px; padding:6px 0 8px;
+          border-bottom:1px solid var(--line); margin-bottom:6px }
+  .nhan .phu { font-weight:400; color:var(--muted) }
+  /* Bản trái không được phát: cùng kiểu chữ, chỉ nhạt hơn để nhìn là biết. */
+  .doi-chieu > .trai { opacity:.72 }
+  .doi-chieu > .trai:hover { opacity:1 }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>NewsRadio</h1>
+    <button id="fetch">1. Quét tin mới</button>
+    <button id="sapo" class="primary" title="Nhanh, ít token — dữ kiện lấy từ sapo RSS (~340 ký tự/tin)">
+      2a. Soạn từ sapo</button>
+    <button id="full" class="primary" title="Tải thân bài từng bài rồi để LLM tóm tắt (~1.600 ký tự/tin)">
+      2b. Soạn từ thân bài</button>
+    <label class="meta" title="Bỏ chọn để soạn thuần template, không đốt quota LLM">
+      <input type="checkbox" id="useLlm" checked style="vertical-align:middle"> dùng LLM</label>
+    <span style="flex:1"></span>
+    <button id="prep">⏬ Chuẩn bị giọng</button>
+    <button id="play">▶ Đọc</button>
+    <button id="stop" disabled>■ Dừng</button>
+    <span id="buf" class="meta"></span>
+    <label class="meta">tốc độ <input id="rate" type="range" min="0.7" max="1.4"
+      step="0.05" value="1" style="vertical-align:middle"></label>
+      <label class="meta">nhạc hiệu
+        <input id="mvol" type="range" min="0" max="1" step="0.05" value="0.6"
+               style="vertical-align:middle;width:90px">
+      </label>
+      <label class="meta">nhạc nền
+        <input id="bvol" type="range" min="0" max="0.3" step="0.01" value="0.08"
+               style="vertical-align:middle;width:90px">
+      </label>
+      <span id="credit" class="meta"></span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="meta">bộ đọc</span><select id="engine"></select>
+    <span class="meta">nữ</span><select id="vnu"></select>
+    <button id="tryNu" title="Nghe thử giọng nữ">♪</button>
+    <span class="meta">nam</span><select id="vnam"></select>
+    <button id="tryNam" title="Nghe thử giọng nam">♪</button>
+    <button id="saveVoices">Lưu giọng</button>
+    <span id="voiceMsg" class="meta"></span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span id="status" class="meta">—</span>
+    <span style="flex:1"></span>
+    <span id="llm" class="pill off">LLM: …</span>
+    <button id="llmProbe" title="Thử gọi LLM ngay">thử</button>
+    <button id="llmReset" title="Xoá cờ hết quota sau khi quota đã hồi"
+            style="display:none">xoá cờ</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <strong id="title">Chưa có bản tin</strong>
+      <span id="stats" class="meta"></span>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <span id="times" class="meta"></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="doi-chieu" id="doi-chieu">
+      <div class="nhan">Chưa phiên âm <span class="phu">— bản template dựng ra</span></div>
+      <div class="nhan">Đã phiên âm <span class="phu">— bản sẽ được đọc</span></div>
+      <div class="meta">Bấm “Quét tin &amp; tạo bản tin”.</div>
+      <div class="meta"></div>
+    </div>
+  </div>
+  <details class="card">
+    <summary>Nguồn đối chiếu</summary>
+    <pre id="sources" class="meta"></pre>
+  </details>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let segments = [], nodes = [], playing = false, idx = 0, timer = null, fails = 0;
+
+async function j(url, opt) { const r = await fetch(url, opt); return r.json(); }
+
+function render(b) {
+  segments = b.segments || [];
+  $("#title").textContent = b.name || "Chưa có bản tin";
+  const m = b.meta || {};
+  $("#stats").textContent = m.n_stories
+    ? `${m.n_stories} tin · ${m.words} từ · ~${m.est_minutes} phút`
+    + (m.source_mode ? ` · nguồn: ${m.source_mode}` : "")
+    + (m.llm_ratio ? ` · LLM ${Math.round(m.llm_ratio * 100)}%` : "")
+    + (m.held_foreign_stories ? ` · ${m.held_foreign_stories} tin ngoại ngữ chờ dịch` : "")
+    : "";
+
+  // Mốc soạn bản tin này và bản trước — để biết dữ liệu cũ tới đâu mà không
+  // phải mở file ra xem.
+  const when = iso => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"})
+           + " " + d.toLocaleDateString("vi-VN", {day: "2-digit", month: "2-digit"});
+  };
+  const prev = b.previous;
+  const t = m.timing || {};
+  const cost = Object.keys(t).length
+    ? " (" + Object.entries(t).map(([k, v]) => k.replace("_", " ") + " " + v + "s")
+                              .join(", ") + ")" : "";
+  $("#times").textContent = m.created_at
+    ? "soạn lúc " + when(m.created_at) + cost
+      + (prev ? " · lần trước " + when((prev.meta || {}).created_at) : "")
+    : "";
+  $("#sources").textContent = b.sources || "";
+  // CC BY BẮT BUỘC ghi công — dòng này không được bỏ.
+  fetch("/api/music").then(r => r.json()).then(m => {
+    const e = $("#credit");
+    if (!m || !m.file) { e.textContent = ""; return; }
+    e.textContent = "";
+    e.appendChild(document.createTextNode("♫ " + m.ten + " — " + m.tac_gia + " ("));
+    const a = document.createElement("a");
+    a.href = m.giay_phep_url; a.target = "_blank"; a.rel = "noreferrer";
+    a.textContent = m.giay_phep;
+    e.appendChild(a);
+    e.appendChild(document.createTextNode(")"));
+  }).catch(() => {});
+
+  warmStop = true; cache.clear(); $("#buf").textContent = "";
+  // MỘT hàm dựng cho cả hai khung: hai bản phải trông giống hệt nhau, khác mỗi
+  // nội dung. Khung trái truyền track=false nên không tham gia phát và tô sáng.
+  drawPairs(b.raw_segments || [], segments);
+}
+
+// Dựng XEN KẼ trái–phải vào cùng một lưới: mỗi đoạn chiếm một hàng nên hai bản
+// luôn thẳng dòng. Chỉ ô bên PHẢI được ghi vào nodes[] — đó là bản được phát.
+function drawPairs(trai, phai) {
+  const box = $("#doi-chieu");
+  while (box.children.length > 2) box.removeChild(box.lastChild);   // giữ 2 nhãn
+  nodes = [];
+  if (!phai.length) {
+    box.appendChild(cellMeta("Bấm “Quét tin & tạo bản tin”."));
+    box.appendChild(cellMeta(""));
+    return;
+  }
+  const n = Math.max(trai.length, phai.length);
+  for (let i = 0; i < n; i++) {
+    const t = trai[i], p = phai[i];
+    const ct = t ? cellSeg(t, false) : cellMeta("");
+    ct.classList.add("trai");
+    box.appendChild(ct);
+    const cp = p ? cellSeg(p, true) : cellMeta("");
+    if (p) nodes[i] = cp;
+    box.appendChild(cp);
+  }
+  if (!trai.length) {
+    box.children[2].appendChild(document.createTextNode(
+      "(bản tin này soạn trước khi có tính năng đối chiếu)"));
+  }
+}
+
+function cellMeta(txt) {
+  const d = document.createElement("div");
+  d.className = "meta"; d.textContent = txt; return d;
+}
+
+function cellSeg(s, withSource) {
+  const d = document.createElement("div");
+  if (s.kind === "music") { d.className = "music"; d.textContent = "♪ " + s.name; return d; }
+  if (s.kind === "pause") { d.className = "pause"; d.textContent = "⏸ " + s.ms + " ms"; return d; }
+  d.className = "seg";
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = s.voice === "nam" ? "(nam)" : "(nữ)";
+  d.appendChild(who);
+  d.appendChild(document.createTextNode(s.text));
+  if (withSource && s.source_url) {
+    const a = document.createElement("a");
+    a.href = s.source_url; a.target = "_blank"; a.rel = "noreferrer";
+    a.textContent = " ↗ nguồn";
+    const sp = document.createElement("span"); sp.className = "src";
+    sp.appendChild(a); d.appendChild(sp);
+  }
+  return d;
+}
+
+// ---- TTS phía server bằng edge-tts.
+// Không dùng Web Speech API: máy này chỉ có giọng Online và trả synthesis-failed
+// (đã kiểm chứng ở dự án trước) — nút Đọc sẽ im lặng nếu dựa vào trình duyệt.
+const audio = new Audio();
+const cache = new Map();
+
+async function fetchClip(i) {
+  const s = segments[i];
+  if (!s || s.kind !== "speech") return null;
+  if (cache.has(i)) return cache.get(i);
+  const p = fetch("/api/tts", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: s.text, voice: s.voice})
+  }).then(async r => {
+    if (!r.ok) throw new Error((await r.json()).error || r.status);
+    return URL.createObjectURL(await r.blob());
+  }).catch(err => {
+    // KHONG giu loi hua da hong trong cache: giu lai thi doan do hong vinh vien,
+    // va moi lan phat toi no la ban tin dung luon.
+    cache.delete(i);
+    throw err;
+  });
+  cache.set(i, p);
+  return p;
+}
+
+function highlight(i) {
+  nodes.forEach(n => n.classList.remove("on"));
+  if (nodes[i]) { nodes[i].classList.add("on");
+    nodes[i].scrollIntoView({block:"center", behavior:"smooth"}); }
+}
+
+async function step() {
+  if (!playing || idx >= segments.length) { stop(); return; }
+  const s = segments[idx]; highlight(idx);
+  // Hiện đoạn đang chạy: bản tin đứng im ở đâu thì nhìn là biết, khỏi phải đoán.
+  $("#buf").textContent = `đoạn ${idx + 1}/${segments.length} · ${s.kind}`;
+
+  if (s.kind === "pause")  { timer = setTimeout(next, s.ms / rate()); return; }
+  if (s.kind === "music")  { playSting(s.name); return; }
+
+  try {
+    if (!cache.has(idx)) $("#buf").textContent = "đang tạo giọng cho đoạn đang đọc…";
+    const url = await fetchClip(idx);
+    if (!playing) return;
+    if (!warming) $("#buf").textContent = "";
+    audio.src = url; audio.playbackRate = rate();
+    audio.onended = () => { fails = 0; next(); };
+    audio.onerror = () => { note("khong phat duoc doan " + (idx + 1)); skip(); };
+    await audio.play();
+  } catch (e) {
+    // Mot doan hong thi BO QUA DOAN DO roi doc tiep, khong dung ca ban tin.
+    note("bỏ qua đoạn " + (idx + 1) + ": " + e.message);
+    skip();
+  }
+}
+
+// Nhạc hiệu chuyển mục. Thiếu file thì CHỜ NGẮN rồi đi tiếp — khoảng lặng vẫn là
+// một ranh giới nghe được, còn đứng lại vì thiếu nhạc thì hỏng cả bản tin.
+// Nhạc NỀN: một thẻ audio riêng chạy vòng lặp song song với giọng đọc.
+// Không trộn sẵn vào file tiếng nói vì máy này chưa có ffmpeg, và trộn cứng thì
+// không chỉnh được âm lượng lúc đang nghe.
+// Mặc định để RẤT NHỎ (8%): TTS có dải động phẳng hơn giọng người nên bị nhạc
+// lấn át nhiều hơn, để to là mất chữ.
+const nen = new Audio();
+nen.loop = true;
+let nenSan = false;
+
+async function nenBat() {
+  const v = parseFloat($("#bvol").value);
+  if (!v) return;
+  if (!nenSan) {
+    const m = await fetch("/api/music").then(r => r.json()).catch(() => ({}));
+    if (!m.file) return;                       // chưa có nhạc thì thôi, không báo lỗi
+    nen.src = "/audio/music/" + encodeURIComponent(m.file);
+    nenSan = true;
+  }
+  nen.volume = v;
+  nen.play().catch(() => {});                  // trình duyệt chặn thì bỏ qua
+}
+
+function nenTat() { try { nen.pause(); } catch (e) {} }
+
+const nhac = new Audio();
+// Danh sách nhạc hiệu ĐANG CÓ, hỏi server một lần lúc nạp trang.
+// Vì sao cần: thư mục nhạc hiệu thường rỗng, mà cách cũ vẫn nạp một URL 404 vào
+// thẻ audio rồi TRÔNG CHỜ sự kiện lỗi để đi tiếp. Đoạn [MUSIC] đầu tiên nằm ngay
+// đầu bản tin, nên chỉ cần sự kiện đó không tới là cả bản tin đứng im — người
+// nghe chỉ còn nghe mỗi nhạc nền. Không có file thì đừng đụng vào thẻ audio.
+let stingCo = null;
+fetch("/api/stings").then(r => r.json())
+  .then(d => { stingCo = new Set(d.co || []); })
+  .catch(() => { stingCo = new Set(); });
+
+let stingHen = null;
+
+function playSting(ten) {
+  const vol = parseFloat($("#mvol").value);
+  if (!vol || !stingCo || !stingCo.has(ten)) {   // không có file: nghỉ ngắn, đi tiếp
+    timer = setTimeout(next, 350);
+    return;
+  }
+  let xong = false;
+  const di = () => {
+    if (xong) return;
+    xong = true;
+    clearTimeout(stingHen);                      // dọn chốt chặn, đừng để rơi rớt
+    next();
+  };
+  nhac.onended = di;
+  nhac.onerror = di;
+  nhac.volume = vol;
+  nhac.src = "/audio/sting/" + encodeURIComponent(ten);
+  // Chốt chặn thời lượng: thả nhầm một bài dài vào không được treo bản tin.
+  // Giữ RIÊNG một biến, không dùng chung `timer` — dùng chung thì lượt dọn của
+  // đoạn sau xoá nhầm và chốt chặn mất tác dụng.
+  stingHen = setTimeout(() => { try { nhac.pause(); } catch (e) {} di(); }, 8000);
+  nhac.play().catch(di);
+}
+$("#bvol").oninput = () => {
+  const v = parseFloat($("#bvol").value);
+  nen.volume = v;
+  if (!v) nenTat(); else if (playing) nenBat();
+};
+
+function note(msg) { $("#status").textContent = msg; }
+
+function skip() {
+  fails++;
+  if (fails >= 5) { note("hỏng 5 đoạn liên tiếp — dừng lại"); stop(); return; }
+  next();
+}
+function next() { idx++; step(); }
+function rate() { return parseFloat($("#rate").value); }
+
+// Bộ mồi giọng: đi tuần tự từ đầu danh sách, sinh trước rồi cache trên đĩa.
+// Cần thiết vì VieNeu chạy local mất ~3,5 giây mỗi câu — xấp xỉ thời gian đọc
+// chính câu đó, và có câu tới 11 giây. Chỉ tải trước 2 đoạn thì bộ đệm cạn và
+// người nghe gặp khoảng im lặng dài, tưởng bản tin đứng máy.
+let warming = false, warmStop = false;
+
+async function warmAll(fromIdx) {
+  if (warming) return;
+  warming = true; warmStop = false;
+  const speech = segments.map((s, i) => i).filter(i => segments[i].kind === "speech");
+  const todo = speech.filter(i => i >= (fromIdx || 0));
+  let done = 0;
+  for (const i of todo) {
+    if (warmStop) break;
+    try { await fetchClip(i); } catch (e) { /* đoạn hỏng thì bỏ, player tự nhảy */ }
+    done++;
+    $("#buf").textContent = `đang tạo giọng ${done}/${todo.length}`;
+  }
+  $("#buf").textContent = warmStop ? "" : "đã tạo xong giọng";
+  warming = false;
+}
+$("#prep").onclick = () => warmAll(0);
+
+function play() {
+  if (!segments.length) return;
+  playing = true; idx = 0; fails = 0;
+  $("#play").disabled = true; $("#stop").disabled = false;
+  warmAll(0);            // mồi giọng song song, không chờ
+  step();
+}
+function stop() {
+  nenTat();
+  playing = false; clearTimeout(timer); clearTimeout(stingHen);
+  audio.pause(); audio.currentTime = 0;
+  nodes.forEach(n => n.classList.remove("on"));
+  $("#play").disabled = false; $("#stop").disabled = true;
+}
+$("#play").onclick = () => {
+  // Ghi nhận bản tin đã lên sóng. Chỉ lần đầu mới tính; nghe lại không tính.
+  fetch("/api/played", {method: "POST"}).catch(() => {});
+  nenBat();
+  play();
+};
+$("#stop").onclick = stop;
+
+// ---- chạy pipeline
+async function poll() {
+  const s = await j("/api/status");
+  if (s.running) {
+    $("#status").textContent = s.step || "đang chạy…";
+    setTimeout(poll, 900); return;
+  }
+  buttons(false);
+  $("#status").textContent = s.error ? "LỖI: " + s.error : (s.step || "sẵn sàng");
+  llmStatus(false);                     // pipeline có thể vừa cạn quota giữa lượt
+  if (!s.error) render(await j("/api/latest"));
+}
+
+function buttons(busy) {
+  ["#fetch", "#sapo", "#full"].forEach(id => { $(id).disabled = busy; });
+}
+
+async function trigger(path, fulltext) {
+  stop();
+  buttons(true);
+  $("#status").textContent = "đang khởi động…";
+  await j(path, {method: "POST", headers: {"Content-Type": "application/json"},
+                 body: JSON.stringify({llm: $("#useLlm").checked,
+                                       fulltext: !!fulltext})});
+  poll();
+}
+$("#fetch").onclick = () => trigger("/api/fetch", false);
+$("#sapo").onclick  = () => trigger("/api/compose", false);
+$("#full").onclick  = () => trigger("/api/compose", true);
+
+function renderLlm(h) {
+  const el = $("#llm");
+  let txt, cls;
+  if (h.quota_exhausted) {
+    cls = "err";
+    txt = "LLM: HẾT QUOTA " + h.provider + " — đang dùng template";
+  } else if (h.ok) {
+    cls = "ok"; txt = "LLM: " + h.provider + " sẵn sàng";
+  } else if (h.enabled) {
+    cls = "err"; txt = "LLM: " + h.provider + " lỗi";
+  } else {
+    cls = "off"; txt = "LLM: tắt — dùng template";
+  }
+  if (h.tokens_total) txt += " · " + h.tokens_total.toLocaleString("vi-VN") + " token";
+  el.className = "pill " + cls;
+  el.textContent = txt;
+  el.title = [h.detail, h.quota_at ? "ghi cờ lúc " + h.quota_at : "",
+              h.last_stats].filter(Boolean).join("\n");
+  $("#llmReset").style.display = h.quota_exhausted ? "" : "none";
+}
+
+async function llmStatus(probe) {
+  renderLlm(await j("/api/llm" + (probe ? "?probe=1" : "")));
+}
+$("#llmProbe").onclick = async () => {
+  $("#llm").textContent = "LLM: đang thử…";
+  await llmStatus(true);
+};
+$("#llmReset").onclick = async () => {
+  renderLlm(await j("/api/llm/reset", {method: "POST"}));
+};
+
+let catalogue = {};
+
+function fillVoiceSelects(engine, sel) {
+  const list = catalogue[engine] || [];
+  [["#vnu", "female", sel.nu], ["#vnam", "male", sel.nam]].forEach(function (t) {
+    const el = $(t[0]); el.innerHTML = "";
+    list.filter(v => v.gender === t[1]).forEach(v => {
+      const o = document.createElement("option");
+      o.value = v.id; o.textContent = v.name + " — " + v.note;
+      if (v.id === t[2]) o.selected = true;
+      el.appendChild(o);
+    });
+    if (!el.options.length) {
+      const o = document.createElement("option");
+      o.textContent = "(không có giọng)"; el.appendChild(o);
+    }
+  });
+}
+
+async function showVoices() {
+  const data = await j("/api/tts/voices");
+  catalogue = data.catalogue || {};
+  const engine = (data.selected || {}).engine || "edge";
+  const sel = ((data.selected || {}).voices || {})[engine] || {};
+
+  const es = $("#engine"); es.innerHTML = "";
+  Object.keys(catalogue).forEach(k => {
+    if (!catalogue[k].length) return;
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = (k === "vieneu" ? "VieNeu · local · " : "edge-tts · qua mạng · ")
+                    + catalogue[k].length + " giọng";
+    if (k === engine) o.selected = true;
+    es.appendChild(o);
+  });
+  fillVoiceSelects(engine, sel);
+  es.onchange = () => fillVoiceSelects(es.value, {});
+}
+
+async function saveVoices(quiet) {
+  const body = {engine: $("#engine").value, nu: $("#vnu").value, nam: $("#vnam").value};
+  const r = await fetch("/api/tts/voices", {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const out = await r.json();
+  if (!quiet) $("#voiceMsg").textContent = r.ok ? "đã lưu" : ("lỗi: " + out.error);
+  if (r.ok) cache.clear();          // doi giong thi clip cu khong dung lai duoc
+  return r.ok;
+}
+
+async function preview(which) {
+  const el = $(which === "nam" ? "#vnam" : "#vnu");
+  const name = el.selectedOptions.length ? el.selectedOptions[0].textContent : "";
+  $("#voiceMsg").textContent = "đang sinh thử…";
+  try {
+    await saveVoices(true);         // server doc giong tu config nen phai luu truoc
+    const r = await fetch("/api/tts", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({voice: which,
+        text: "Đây là bản tin thời sự. Xin kính chào quý vị và các bạn."})});
+    if (!r.ok) throw new Error((await r.json()).error);
+    new Audio(URL.createObjectURL(await r.blob())).play();
+    $("#voiceMsg").textContent = "đang phát: " + name;
+  } catch (e) { $("#voiceMsg").textContent = "lỗi: " + e.message; }
+}
+
+$("#tryNu").onclick = () => preview("nu");
+$("#tryNam").onclick = () => preview("nam");
+$("#saveVoices").onclick = () => saveVoices(false);
+(async () => { render(await j("/api/latest")); llmStatus(false); showVoices(); poll(); })();
+</script>
+</body>
+</html>
